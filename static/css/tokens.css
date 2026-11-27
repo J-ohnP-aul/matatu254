@@ -45,7 +45,7 @@
   --neutral-200: #d0dbd3;
   --neutral-300: #aab8ad;
   --neutral-400: #7b8a80;
-  --neutral-500: #647369;
+  --neutral-500: #5b6a60;
   --neutral-600: #4c5d52;
   --neutral-700: #35463b;
   --neutral-800: #24332a;
@@ -211,6 +211,12 @@
   --radius-xl: .875rem;
   --radius-2xl: 1rem;
   --radius-pill: 999px;
+  /* Elevation: two restrained steps — borders carry most depth (Swiss-minimal). */
+  --shadow-1: 0 1px 2px rgba(23, 35, 31, .05), 0 2px 6px rgba(23, 35, 31, .07);
+  --shadow-2: 0 4px 10px rgba(23, 35, 31, .1), 0 12px 32px rgba(23, 35, 31, .14);
+  --danger-hover: #8d332c;
+  --control-height: var(--touch-target);
+  --control-height-sm: var(--touch-target);
   --z-base: 0;
   --z-content: 1;
   --z-header: 20;

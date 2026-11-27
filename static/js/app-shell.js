@@ -79,10 +79,69 @@
     );
   }
 
-  document.querySelectorAll("[data-confirm]").forEach((form) => {
+  // Destructive-action confirmation: one shared <dialog> replaces
+  // window.confirm so the PWA stays visually consistent.
+  let confirmDialog = null;
+  const ensureConfirmDialog = () => {
+    if (confirmDialog) return confirmDialog;
+    confirmDialog = document.createElement("dialog");
+    confirmDialog.className = "confirm-dialog";
+    confirmDialog.innerHTML =
+      '<p data-confirm-body></p><div class="dialog-actions">' +
+      '<button type="button" class="btn btn-outline" data-confirm-cancel>Cancel</button>' +
+      '<button type="button" class="btn btn-danger" data-confirm-confirm>Confirm</button></div>';
+    document.body.append(confirmDialog);
+    return confirmDialog;
+  };
+  document.querySelectorAll("form[data-confirm]").forEach((form) => {
     form.addEventListener("submit", (event) => {
-      if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+      if (form.dataset.confirmed === "true") {
+        delete form.dataset.confirmed;
+        const submitter = form.querySelector('button[type="submit"]');
+        if (submitter) {
+          submitter.classList.add("is-busy");
+          submitter.setAttribute("aria-busy", "true");
+        }
+        return;
+      }
+      event.preventDefault();
+      const dialog = ensureConfirmDialog();
+      dialog.querySelector("[data-confirm-body]").textContent =
+        form.dataset.confirm;
+      dialog.querySelector("[data-confirm-cancel]").onclick = () =>
+        dialog.close();
+      dialog.querySelector("[data-confirm-confirm]").onclick = () => {
+        form.dataset.confirmed = "true";
+        dialog.close();
+        form.requestSubmit();
+      };
+      dialog.showModal();
+      dialog.querySelector("[data-confirm-confirm]").focus();
     });
+  });
+
+  // Toasts: close button on every server flash; success/info auto-dismiss.
+  const dismissToast = (toast) => {
+    if (toast.dataset.leaving) return;
+    toast.dataset.leaving = "true";
+    toast.classList.add("is-leaving");
+    toast.addEventListener("transitionend", () => toast.remove(), {
+      once: true,
+    });
+    window.setTimeout(() => toast.remove(), 400);
+  };
+  document.querySelectorAll(".flash-messages li").forEach((toast) => {
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "toast-close";
+    close.setAttribute("aria-label", "Dismiss notification");
+    close.innerHTML =
+      '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    close.addEventListener("click", () => dismissToast(toast));
+    toast.append(close);
+    if (!toast.classList.contains("error") && !toast.classList.contains("warning")) {
+      window.setTimeout(() => dismissToast(toast), 6500);
+    }
   });
 
   document.querySelectorAll("[data-vibrate]").forEach((control) => {

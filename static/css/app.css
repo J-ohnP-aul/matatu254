@@ -294,12 +294,8 @@ p {
   color: var(--navy-800);
 }
 .narrow-shell .main,
-.narrow-shell .flash-messages,
 .narrow-shell .site-header-inner {
   width: min(100%, var(--app-width));
-}
-.narrow-shell .flash-messages {
-  padding: 0 var(--page-gutter);
 }
 .app-user .main {
   padding-bottom: calc(var(--space-16) + env(safe-area-inset-bottom));
@@ -330,29 +326,100 @@ p {
   color: var(--neutral-0);
   font-size: var(--text-sm);
 }
+/* Toast stack: server-rendered flashes become dismissible overlays so
+   feedback never pushes page content down. */
 .flash-messages {
-  width: min(100%, var(--content-width));
-  margin: var(--space-3) auto;
-  padding: 0 var(--page-gutter);
+  position: fixed;
+  z-index: calc(var(--z-banner) + 5);
+  inset-inline: 0;
+  inset-block-end: calc(var(--space-4) + env(safe-area-inset-bottom));
+  display: grid;
+  gap: var(--space-2);
+  width: min(28rem, calc(100% - var(--space-8)));
+  margin: 0 auto;
+  padding: 0;
   list-style: none;
+  pointer-events: none;
+}
+.app-user .flash-messages,
+.app-conductor .flash-messages {
+  inset-block-end: calc(var(--bottom-tabs-offset) + env(safe-area-inset-bottom) + var(--space-2));
 }
 .flash-messages li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--success-soft);
-  color: var(--brand-800);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  pointer-events: auto;
+  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out);
+}
+.flash-messages li.is-leaving {
+  opacity: 0;
+  transform: translateY(var(--space-2));
+}
+.flash-messages li::before {
+  width: .625rem;
+  height: .625rem;
+  flex: 0 0 auto;
+  margin-top: .4rem;
+  border-radius: 50%;
+  background: var(--success);
+  content: "";
 }
 .flash-messages .error {
-  background: var(--danger-soft);
-  color: var(--danger);
+  --toast-accent: var(--danger);
 }
 .flash-messages .warning {
-  background: var(--warning-soft);
-  color: var(--warning);
+  --toast-accent: var(--warning);
 }
 .flash-messages .info {
-  background: var(--accent-100);
-  color: var(--accent-800);
+  --toast-accent: var(--accent);
+}
+.flash-messages .error::before,
+.flash-messages .warning::before,
+.flash-messages .info::before {
+  background: var(--toast-accent, var(--success));
+}
+.flash-messages .toast-close {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.flash-messages .toast-close:hover {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+.flash-messages .toast-close:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus);
+  outline-offset: 1px;
+}
+@media (min-width: 48rem) {
+  .flash-messages {
+    inset-inline: auto;
+    inset-block-end: var(--space-6);
+    right: var(--space-6);
+    width: min(24rem, calc(100% - var(--space-12)));
+    margin: 0;
+  }
+  .app-user .flash-messages,
+  .app-conductor .flash-messages {
+    inset-block-end: var(--space-6);
+  }
 }
 footer {
   padding: var(--space-8) var(--page-gutter)
@@ -535,9 +602,66 @@ button.btn-danger {
   background: var(--danger-soft);
   color: var(--danger);
 }
+.btn-danger:hover,
+.btn.btn-danger:hover,
+button.btn-danger:hover {
+  background: var(--danger);
+  color: var(--neutral-0);
+}
+/* Tertiary: quiet Cancel / Back actions. `.btn-outline` predates the naming,
+   so it stays as the alias the templates already use. */
+.btn-outline,
+.btn.btn-outline,
+button.btn-outline,
+.btn-tertiary,
+.btn.btn-tertiary {
+  background: transparent;
+  border: var(--border-width) solid var(--border);
+  color: var(--ink-muted);
+}
+.btn-outline:hover,
+.btn.btn-outline:hover,
+button.btn-outline:hover,
+.btn-tertiary:hover,
+.btn.btn-tertiary:hover {
+  background: var(--surface-raised);
+  border-color: var(--neutral-300);
+  color: var(--ink);
+}
+.btn.is-busy,
+button.is-busy {
+  position: relative;
+  pointer-events: none;
+  color: transparent;
+}
+.btn.is-busy::after,
+button.is-busy::after {
+  position: absolute;
+  inset-block-start: calc(50% - .5rem);
+  inset-inline-start: calc(50% - .5rem);
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: btn-busy-spin 700ms linear infinite;
+  content: "";
+  opacity: .9;
+}
+.btn.is-busy.btn-primary::after,
+.btn.is-busy.btn-danger::after,
+button.is-busy.btn-primary::after {
+  border-color: var(--neutral-0);
+  border-top-color: transparent;
+}
+@keyframes btn-busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 .btn-sm,
 .btn-xs {
-  min-height: var(--touch-target);
+  min-height: var(--control-height-sm);
   padding: var(--space-2) var(--space-3);
   font-size: var(--text-sm);
 }
@@ -1523,7 +1647,8 @@ tbody tr:hover {
   background: var(--surface);
 }
 .admin-list .table-actions,
-.trip-actions {
+.trip-actions,
+.row-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -2179,7 +2304,7 @@ tbody tr:hover {
 }
 .crew-refresh-status {
   margin: calc(-1 * var(--space-2)) 0 var(--space-3);
-  color: var(--neutral-400);
+  color: var(--neutral-600);
   font-size: var(--text-xs);
   text-align: right;
 }
@@ -3773,4 +3898,100 @@ html.has-page-transition-fallback[data-nav-direction="back"] .main {
 .journey-stage small {
   display: block;
   font-size: var(--text-xs);
+}
+
+/* ── Shared system components: confirm dialog, skeletons, data cells ── */
+.confirm-dialog {
+  width: min(22rem, calc(100vw - var(--space-8)));
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-2);
+}
+.confirm-dialog::backdrop {
+  background: rgba(23, 35, 31, .45);
+}
+.confirm-dialog[open] {
+  animation: dialog-in var(--dur-base) var(--ease-out);
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+.confirm-dialog h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+.confirm-dialog p {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+.confirm-dialog .dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--neutral-200);
+}
+.skeleton::after {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(248, 250, 248, .65), transparent);
+  animation: skeleton-shimmer var(--dur-skeleton) var(--ease-standard) infinite;
+  content: "";
+}
+.skeleton.is-text {
+  height: .875rem;
+}
+.skeleton.is-block {
+  min-height: 4rem;
+  border-radius: var(--radius-md);
+}
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+.empty-state h3 {
+  margin: 0;
+  color: var(--ink);
+}
+th.num,
+td.num,
+.num {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: right;
+}
+.table-wrap tbody tr:hover {
+  background: var(--surface-raised);
+}
+.form-help,
+.hint {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+input[aria-invalid="true"]:focus,
+select[aria-invalid="true"]:focus,
+textarea[aria-invalid="true"]:focus {
+  border-color: var(--danger);
+  outline-color: var(--danger-soft);
 }

@@ -21,7 +21,7 @@
         <ol class="surface stage-list route-stage-list">
           {% for stage in stages %}
             <li class="journey-stage{% if forloop.first or forloop.last %} is-endpoint{% endif %}" data-stage-name="{{ stage.name|lower }}">
-              <span class="stage-number" aria-hidden="true">{{ stage.sequence_order }}</span>
+              <span class="stage-number" aria-hidden="true">{{ stage.sequence_order|stringformat:"02d" }}</span>
               <label class="stage-choice">
                 <input type="radio" name="destination_stage_id" value="{{ stage.id }}" data-stage-label="{{ stage.name }}"{% if forloop.first %} checked{% endif %}>
                 <span><strong>{{ stage.name }}{% if forloop.first %} <span class="badge route-endpoint">Origin</span>{% elif forloop.last %} <span class="badge route-endpoint is-terminus">Terminus</span>{% endif %}</strong><small>Stage {{ stage.sequence_order }} of {{ stages|length }}</small></span>

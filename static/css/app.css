@@ -4810,19 +4810,23 @@ textarea[aria-invalid="true"]:focus {
 .route-stage-list .stage-choice input[type="radio"] {
   order: 2;
   flex: 0 0 auto;
+  align-self: center;
   margin-left: auto;
   appearance: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: var(--radius-sm);
-  border: var(--border-width) solid var(--neutral-300);
+  width: .9375rem;
+  height: .9375rem;
+  border-radius: 3px;
+  border: var(--border-width) solid var(--border);
   background: var(--neutral-100);
   transition: background var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard);
 }
 .route-stage-list .stage-choice input[type="radio"]:checked {
-  background: var(--accent);
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 .1875rem var(--accent);
+  border: 2px solid var(--accent);
+  background-color: var(--accent);
+  background-image: linear-gradient(var(--neutral-0), var(--neutral-0));
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: .4375rem .4375rem;
 }
 .route-stage-list .stage-map-marker {
   display: none;

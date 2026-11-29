@@ -34,6 +34,7 @@
         {% if user.role == 'ADMIN' %}
         <nav class="top-nav" aria-label="Management">
           <a href="{% url 'management:dashboard' %}"{% if request.resolver_match.namespace == 'management' and request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>Overview</a>
+          <a href="{% url 'explore:live-map' %}"{% if request.resolver_match.namespace == 'explore' and request.resolver_match.url_name == 'live-map' %} aria-current="page"{% endif %}>Live map</a>
           <a href="{% url 'management:matatu-list' %}"{% if request.resolver_match.url_name|slice:":6" == 'matatu' %} aria-current="page"{% endif %}>Matatus</a>
           <a href="{% url 'management:route-list' %}"{% if request.resolver_match.url_name|slice:":5" == 'route' or request.resolver_match.url_name|slice:":5" == 'stage' %} aria-current="page"{% endif %}>Routes</a>
           <a href="{% url 'management:trip-list' %}"{% if request.resolver_match.url_name|slice:":4" == 'trip' %} aria-current="page"{% endif %}>Trips</a>

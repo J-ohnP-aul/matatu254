@@ -2,13 +2,52 @@ from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import LoginView
+from django.db.models import Count
 from django.views.decorators.http import require_POST
+
+from r_outes.models import Route
 
 
 from .forms import CustomUserCreationForm, ProfileImageForm
 from .models import User
 
 # Create your views here.
+
+
+class MatatuLoginView(LoginView):
+  template_name = "accounts/login.html"
+
+  def get_context_data(self, **kwargs):
+    context = super().get_context_data(**kwargs)
+    context.update(_auth_network_context())
+    return context
+
+
+def _auth_network_context():
+  """Real network numbers + a compact live-board payload for auth pages."""
+  routes = (
+    Route.objects.annotate(stage_total=Count('stages'))
+    .filter(stage_total__gt=0)
+    .order_by('name')[:3]
+  )
+  board = []
+  net_stages = 0
+  for route in routes:
+    stages = list(route.stages.order_by('sequence_order'))
+    net_stages += route.stage_total
+    board.append({
+      'id': route.pk,
+      'name': route.name,
+      'stage_total': route.stage_total,
+      'origin': stages[0].name if stages else '',
+      'terminus': stages[-1].name if stages else '',
+    })
+  return {
+    'net_routes': Route.objects.count(),
+    'net_stages': net_stages,
+    'board_routes': board,
+  }
 
 
 def register(request):
@@ -21,7 +60,7 @@ def register(request):
       return redirect("core:dashboard")
   else:
     form = CustomUserCreationForm()
-  return render(request, "accounts/register.html", {'form':form})
+  return render(request, "accounts/register.html", {'form': form, **_auth_network_context()})
 
 @require_POST
 def log_out(request):

@@ -5146,3 +5146,21 @@ textarea[aria-invalid="true"]:focus {
   background: rgba(250, 243, 230, .2);
   color: var(--neutral-0);
 }
+
+/* Page 10: passenger notifications chips + read forms */
+.chip-row {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+  margin-bottom: var(--space-3);
+  scrollbar-width: none;
+}
+.chip-row::-webkit-scrollbar {
+  display: none;
+}
+.notif-read-form {
+  display: grid;
+  margin: 0;
+  align-self: center;
+}

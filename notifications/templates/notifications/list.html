@@ -6,8 +6,7 @@
 
 {% block content %}
   <div class="page-shell">
-    <header class="page-heading"><div><h1>Notifications</h1></div>
-      <a class="btn btn-secondary btn-sm" href="{% url 'core:dashboard' %}">{% if active_journey %}Back to my journey{% else %}Dashboard{% endif %}</a>
+    <header class="page-heading"><div><h1>Notifications</h1><p>Journey alerts &amp; arrival updates</p></div>
     </header>
 
     <section class="surface surface-pad" data-push-controls data-subscription-url="{% url 'notifications:push-subscription' %}" data-test-url="{% url 'notifications:push-test' %}" data-public-key="{{ webpush_public_key }}">
@@ -21,26 +20,27 @@
     </section>
 
     {% if notifications %}
+      <div class="chip-row" role="group" aria-label="Filter notifications">
+        <button type="button" class="explore-chip is-active" data-notif-filter="all">All</button>
+        <button type="button" class="explore-chip" data-notif-filter="unread">Unread</button>
+        <button type="button" class="explore-chip" data-notif-filter="journeys">Journeys</button>
+      </div>
       <div class="surface surface-pad">
         {% for notification in notifications %}
-          <article class="notification-row">
-            <div>
-              <div>
-                <p class="notification-message">{{ notification.message }}</p>
-                <small class="muted">{{ notification.timestamp|date:'M d, H:i:s' }}</small>
-              </div>
-              <div>
-                <span class="badge {% if notification.status == 'read' %}badge-ghost{% else %}badge-info badge-soft{% endif %}">
-                  {{ notification.get_status_display }}
-                </span>
-                {% if notification.status != 'read' %}
-                  <form method="post" action="{% url 'notifications:mark-read' notification.pk %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-primary btn-sm">Mark read</button>
-                  </form>
-                {% endif %}
-              </div>
+          <article class="notification-row{% if notification.status != 'read' %} is-unread{% endif %}" data-unread="{% if notification.status != 'read' %}1{% else %}0{% endif %}" data-journey="{% if notification.journey %}1{% else %}0{% endif %}">
+            <span class="notification-dot" aria-hidden="true"></span>
+            <div class="notification-body">
+              <p class="notification-message">{{ notification.message }}</p>
+              {% if notification.journey %}
+                <p class="notification-context">{% if notification.journey.destination_stage %}to {{ notification.journey.destination_stage.name }} · {% endif %}{{ notification.journey.trip.route.name }}</p>
+              {% endif %}
             </div>
+            <time datetime="{{ notification.timestamp|date:'c' }}">{{ notification.timestamp|date:'M d · H:i' }}</time>
+            {% if notification.status != 'read' %}
+              <form method="post" action="{% url 'notifications:mark-read' notification.pk %}" class="notif-read-form">
+                {% csrf_token %}<button type="submit" class="btn btn-secondary btn-sm">Mark read</button>
+              </form>
+            {% endif %}
           </article>
         {% endfor %}
       </div>
@@ -52,4 +52,18 @@
     {% endif %}
   </div>
 {% endblock %}
-{% block scripts %}<script defer src="{% static 'js/push-notifications.js' %}?v=20261126"></script>{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/push-notifications.js' %}?v=20261126"></script>
+<script defer>
+  (() => {
+    const chips = [...document.querySelectorAll('[data-notif-filter]')];
+    const rows = [...document.querySelectorAll('.notification-row[data-unread]')];
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+      chips.forEach((c) => c.classList.toggle('is-active', c === chip));
+      const f = chip.dataset.notifFilter;
+      rows.forEach((row) => {
+        row.hidden = f === 'unread' ? row.dataset.unread !== '1'
+          : f === 'journeys' ? row.dataset.journey !== '1' : false;
+      });
+    }));
+  })();
+</script>{% endblock %}

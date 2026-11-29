@@ -5,9 +5,18 @@
 <section class="page-shell admin-list">
   <header class="page-heading"><div><h1>Routes</h1><p>Keep route names and stage order up to date.</p></div><a class="btn btn-primary" href="{% url 'management:route-create' %}">Add route</a></header>
   {% if routes %}
-    <div class="surface table-wrap"><table><thead><tr><th>Name</th><th>Description</th><th>Stages</th><th>Trips</th><th>Actions</th></tr></thead><tbody>
-      {% for route in routes %}<tr><td><strong>{{ route.name }}</strong></td><td>{{ route.description|default:'No description' }}</td><td>{{ route.stages_count }}</td><td>{{ route.trip_count }}</td><td><div class="table-actions"><a class="btn btn-secondary btn-sm" href="{% url 'management:route-stages' route.pk %}">Stages</a><a class="btn btn-secondary btn-sm" href="{% url 'management:route-edit' route.pk %}">Edit</a></div></td></tr>{% endfor %}
-    </tbody></table></div>
+    <div class="route-directory">
+      {% for route in routes %}
+        <article class="route-directory-row">
+          <div class="route-directory-main">
+            <h2>{{ route.name }}</h2>
+            <p>{{ route.description|default:'No description' }}</p>
+          </div>
+          <p class="route-directory-meta"><strong>{{ route.stages_count }}</strong> stages · <strong>{{ route.trip_count }}</strong> trips</p>
+          <div class="row-actions"><a class="btn btn-secondary btn-sm" href="{% url 'management:route-stages' route.pk %}">Stages</a><a class="btn btn-outline btn-sm" href="{% url 'management:route-edit' route.pk %}">Edit</a></div>
+        </article>
+      {% endfor %}
+    </div>
   {% else %}<div class="surface empty-state"><h2>No routes yet</h2><p>Create a route, then add its stages in travel order.</p><a class="btn btn-primary" href="{% url 'management:route-create' %}">Add route</a></div>{% endif %}
 </section>
 {% endblock %}

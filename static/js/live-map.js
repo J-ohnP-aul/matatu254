@@ -139,6 +139,18 @@ import { decodePolyline } from './map/map-matcher.js';
     chip.addEventListener('click', () => selectRoute(chip.dataset.routeId));
   });
 
+  function updateChipCounts() {
+    document.querySelectorAll('.map-chip').forEach((chip) => {
+      const badge = chip.querySelector('.chip-count');
+      if (!badge) return;
+      const id = chip.dataset.routeId;
+      const n = id === 'all'
+        ? latestVehicles.length
+        : latestVehicles.filter((v) => String(v.route_id) === String(id)).length;
+      badge.textContent = String(n);
+    });
+  }
+
   function selectRoute(routeId) {
     activeRouteId = routeId;
     chips.forEach((chip) => {
@@ -341,6 +353,7 @@ import { decodePolyline } from './map/map-matcher.js';
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       latestVehicles = data.vehicles || [];
+      updateChipCounts();
       const liveIds = new Set();
       for (const vehicle of latestVehicles) {
         liveIds.add(vehicle.trip_id);

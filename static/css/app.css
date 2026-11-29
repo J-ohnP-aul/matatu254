@@ -5128,3 +5128,21 @@ textarea[aria-invalid="true"]:focus {
   font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
 }
+
+/* Page 9: live-map chip vehicle counts */
+.map-chip .chip-count {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1-5);
+  border-radius: var(--radius-pill);
+  background: rgba(23, 32, 60, .08);
+  color: var(--ink-muted);
+  font-family: var(--font-data);
+  font-size: .6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.map-chip.is-active .chip-count {
+  background: rgba(250, 243, 230, .2);
+  color: var(--neutral-0);
+}

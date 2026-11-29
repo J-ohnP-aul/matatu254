@@ -1,4 +1,4 @@
-const CACHE_NAME = "matatu254-pwa-v37";
+const CACHE_NAME = "matatu254-pwa-v40";
 const OFFLINE_URL = "/offline/";
 
 async function findShellAssets() {

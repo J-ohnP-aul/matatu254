@@ -15,6 +15,22 @@ def home(request):
       Route.objects.annotate(stage_total=Count('stages'))
       .order_by('name')[:6]
     )
+  elif not request.user.is_authenticated:
+    # Landing live-route board: real routes with origin→terminus and
+    # stage counts; live freshness comes from /trips/live/ client-side.
+    for route in (
+      Route.objects.annotate(stage_total=Count('stages'))
+      .filter(stage_total__gt=0)
+      .order_by('name')[:3]
+    ):
+      stages = list(route.stages.order_by('sequence_order'))
+      home_routes.append({
+        'id': route.pk,
+        'name': route.name,
+        'stage_total': route.stage_total,
+        'origin': stages[0].name if stages else '',
+        'terminus': stages[-1].name if stages else '',
+      })
   return render(request, 'core/home.html', {
     'active_journey': active_journey,
     'home_routes': home_routes,

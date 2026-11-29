@@ -168,6 +168,8 @@ import { createTransport } from './transport/index.js';
         const etaEl = document.getElementById('remaining-eta');
         if (etaEl) etaEl.textContent = formatMinutes(data.duration_minutes);
       }
+      const nextHero = document.getElementById('journey-next');
+      if (nextHero) nextHero.classList.toggle('is-approaching', !data.at_destination && (data.distance_m ?? Infinity) <= 1200);
       const endForm = document.getElementById('end-journey-form');
       if (endForm) endForm.hidden = data.status !== 'Arrived';
       const refNote = document.getElementById('tracking-refresh-note');

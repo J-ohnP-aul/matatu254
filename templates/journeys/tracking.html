@@ -74,35 +74,22 @@ journey{% endblock %} {% block extra_head %}
         <span id="journey-progress-fill" class="progress-fill"></span>
       </div>
     </div>
-    <div class="metrics-grid">
-      <div class="metric-card">
-        <span class="metric-label">Current stage</span
-        ><strong class="metric-value" id="current-stage"
-          >{{ current_stage.name|default:'Waiting for GPS' }}</strong
-        >
-      </div>
-      <div class="metric-card">
-        <span class="metric-label">Next stage</span
-        ><strong class="metric-value" id="next-stage"
-          >{{ next_stage.name|default:'At destination' }}</strong
-        >
-      </div>
-      <div class="metric-card">
-        <span class="metric-label">Remaining distance</span
-        ><strong class="metric-value" id="remaining-distance"
-          >Waiting for GPS</strong
-        >
-      </div>
-      <div class="metric-card">
-        <span class="metric-label">Estimated time</span
-        ><strong class="metric-value" id="remaining-eta"
-          >Waiting for GPS</strong
-        >
-      </div>
-    </div>
+
+    <section class="journey-next" id="journey-next" aria-labelledby="journey-next-heading">
+      <span class="journey-next-label" id="journey-next-heading">Next stop</span>
+      <strong class="journey-next-stage" id="next-stage">{{ next_stage.name|default:'At destination' }}</strong>
+      <p class="journey-next-meta">
+        <span id="remaining-distance">Waiting for GPS</span>
+        <span aria-hidden="true">·</span>
+        <span id="remaining-eta">Waiting for GPS</span>
+        <span>remaining to {{ destination.name }}</span>
+      </p>
+      <p class="visually-hidden">Current stage: <span id="current-stage">{{ current_stage.name|default:'Waiting for GPS' }}</span></p>
+    </section>
+
     <div id="destination-alert" role="status" class="destination-alert">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-      ><span
+      <span
         id="destination-alert-text"
         data-notification-id="{{ latest_notification.id|default:0 }}"
         >We will alert you when {{ destination.name }} is close.</span
@@ -141,7 +128,8 @@ journey{% endblock %} {% block extra_head %}
         >
           <span class="route-stop-icon" aria-hidden="true"></span
           ><span class="route-stop-name">{{ stage.name }}</span
-          ><span class="route-stop-badge" hidden>Next stop</span>
+          ><span class="route-stop-badge" hidden>Next stop</span
+          >{% if stage.id == destination.id %}<span class="badge route-destination-badge">Destination</span>{% endif %}
         </li>
         {% empty %}
         <li class="route-stop">No route stages are configured.</li>
@@ -177,7 +165,7 @@ journey{% endblock %} {% block extra_head %}
 <script src="https://unpkg.com/leaflet-rotatedmarker@0.2.0/leaflet.rotatedMarker.js"></script>
 <script
   type="module"
-  src="{% static 'js/journey-live.js' %}?v=20261121f"
+  src="{% static 'js/journey-live.js' %}?v=20261129"
 ></script>
 <script defer src="{% static 'js/push-notifications.js' %}?v=20261126"></script>
 {% endblock %}

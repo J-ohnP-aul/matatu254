@@ -4148,3 +4148,177 @@ textarea[aria-invalid="true"]:focus {
   color: var(--ink-muted);
   font-size: var(--text-sm);
 }
+/* Passenger dashboard page 2: trip card + boarding panel */
+.trip-card {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: var(--space-5);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+}
+.trip-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.trip-card-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--success);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.trip-card-dot {
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: var(--brand-400);
+}
+.trip-card-plate {
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--neutral-100);
+  color: var(--ink);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.trip-card h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: var(--title-tracking);
+}
+.trip-card-dest {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+.trip-card-dest strong {
+  color: var(--ink);
+}
+.trip-card-live {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--success-soft);
+}
+.trip-card-live-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--success-ink);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.trip-card-live-line strong {
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+.trip-card-progress {
+  height: .375rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: rgba(6, 95, 46, .14);
+}
+.trip-card-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  border-radius: inherit;
+  background: var(--brand-400);
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.trip-card-eta {
+  margin: 0;
+  color: var(--success-ink);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.trip-card-open {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--accent);
+  color: var(--neutral-0);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-out);
+}
+.trip-card-open svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.trip-card-open:hover {
+  background: var(--accent-hover);
+}
+.trip-card-open:active {
+  transform: var(--small-press-scale);
+}
+.trip-card-open:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus);
+  outline-offset: 2px;
+}
+.boarding-panel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-xl);
+  background: var(--neutral-900);
+  color: var(--neutral-100);
+}
+.boarding-copy {
+  flex: 1;
+  min-width: 0;
+}
+.boarding-copy strong {
+  display: block;
+  color: var(--neutral-0);
+  font-size: var(--text-md);
+}
+.boarding-copy p {
+  margin: var(--space-1) 0 0;
+  color: var(--neutral-300);
+  font-size: var(--text-sm);
+}
+.boarding-scan {
+  flex: 0 0 auto;
+  background: var(--brand-400);
+  color: var(--neutral-900);
+}
+.boarding-scan svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: 0 0 auto;
+}
+.boarding-scan:hover {
+  background: var(--brand-300);
+}
+@media (max-width: 30rem) {
+  .boarding-panel {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: left;
+  }
+  .boarding-scan {
+    justify-content: center;
+  }
+}

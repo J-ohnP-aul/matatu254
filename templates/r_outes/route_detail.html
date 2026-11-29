@@ -7,7 +7,7 @@
 {% endblock %}
 {% block app_back %}<a class="header-back" href="{% url 'explore:index' %}" data-nav-direction="back" aria-label="Back to explore">←</a>{% endblock %}
 {% block content %}
-<section class="explore-screen">
+<section class="explore-screen route-detail-screen">
   <header class="page-heading"><div><h1>{{ route.name }}</h1><p>{{ route.description|default:"Matatu route" }} · {{ stages|length }} stage{{ stages|length|pluralize }}</p></div></header>
 
   <section class="map-card" aria-label="Route map">
@@ -18,12 +18,13 @@
     <a class="btn btn-primary" href="{% url 'explore:live-map' %}?route={{ route.id }}">View live matatus</a>
   </div>
 
-  <div class="section-heading"><h2>Stages in order</h2></div>
-  <ol class="surface surface-pad stage-list">
+  <div class="section-heading"><h2>Stages in order</h2><span class="badge stage-list-meta" id="route-total-km">…</span></div>
+  <ol class="surface surface-pad stage-list" id="route-stage-list">
     {% for stage in stages %}
-      <li class="journey-stage">
-        <span class="stage-number" aria-hidden="true">{{ stage.sequenceOrder }}</span>
-        <span><strong>{{ stage.name }}</strong><small class="muted">{{ stage.latitude }}, {{ stage.longitude }}</small></span>
+      <li class="journey-stage" data-lat="{{ stage.latitude }}" data-lon="{{ stage.longitude }}">
+        <span class="stage-number" aria-hidden="true">{{ stage.sequenceOrder|stringformat:"02d" }}</span>
+        <span class="journey-stage-body"><strong>{{ stage.name }}{% if forloop.first %} <span class="badge route-endpoint">Origin</span>{% elif forloop.last %} <span class="badge route-endpoint is-terminus">Terminus</span>{% endif %}</strong><small class="muted">{{ stage.latitude }}, {{ stage.longitude }}</small></span>
+        <span class="stage-km num"></span>
       </li>
     {% empty %}
       <li class="empty-state">No stages configured for this route yet.</li>
@@ -34,5 +35,29 @@
 {% endblock %}
 {% block scripts %}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script type="module" src="{% static 'js/explore.js' %}?v=20261122a"></script>
+<script type="module" src="{% static 'js/explore.js' %}?v=20261129"></script>
+<script type="module">
+  // Cumulative stage distances from the embedded route payload (real geometry).
+  const rows = [...document.querySelectorAll('#route-stage-list .journey-stage')];
+  const stages = JSON.parse(document.getElementById('route-data').textContent).stages;
+  const km = (a, b) => {
+    const rad = Math.PI / 180;
+    const dLat = (b.latitude - a.latitude) * rad;
+    const dLon = (b.longitude - a.longitude) * rad;
+    const h = Math.sin(dLat/2)**2 + Math.cos(a.latitude*rad) * Math.cos(b.latitude*rad) * Math.sin(dLon/2)**2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  };
+  let total = 0;
+  const marks = [0];
+  for (let i = 1; i < stages.length; i += 1) {
+    total += km(stages[i - 1], stages[i]);
+    marks[i] = total;
+  }
+  rows.forEach((row, i) => {
+    const el = row.querySelector('.stage-km');
+    if (el && marks[i]) el.textContent = `+${marks[i].toFixed(1)} km`;
+  });
+  const totalEl = document.getElementById('route-total-km');
+  if (totalEl && total > 0) totalEl.textContent = `${total.toFixed(1)} km total`;
+</script>
 {% endblock %}

@@ -28,6 +28,13 @@ if (searchInput) {
   };
   searchInput.addEventListener('input', applyFilter);
 
+  const chips = [...document.querySelectorAll('.explore-chip')];
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    chips.forEach((c) => c.classList.toggle('is-active', c === chip));
+    searchInput.value = chip.dataset.chip || '';
+    searchInput.dispatchEvent(new Event('input'));
+  }));
+
   // Nearby: sort stages by distance from the user's position (real GPS only).
   const nearbyButton = document.getElementById('nearby-btn');
   const stagesData = document.getElementById('stages-data');

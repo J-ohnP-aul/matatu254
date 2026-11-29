@@ -1,23 +1,27 @@
 :root {
   color-scheme: light;
-  /* Paper, ink and route blue; green, amber and red communicate real states. */
-  --ink: #17231f;
-  --ink-muted: #46564c;
-  --background: #eef2ef;
-  --surface: #f8faf8;
-  --surface-raised: #f3f6f3;
-  --border: #cbd5ce;
+  /* Ivory canvas, warm hairlines and deep navy ink; bright green, amber and
+     red communicate real states (Stitch "Matatu254frontend" world, 2026-11-29). */
+  --ink: #14203c;
+  --ink-muted: #565e6e;
+  --background: #faf3e6;
+  --surface: #fefdfb;
+  --surface-raised: #f5efe2;
+  --border: #e6dfcc;
   --line: var(--border);
-  --accent: #2857a4;
-  --accent-hover: #21467f;
-  --accent-soft: #e8eff8;
-  --accent-ink: #173967;
-  --success: #145b41;
-  --success-soft: #eaf2ed;
-  --warning: #704800;
-  --warning-soft: #f5eddc;
-  --danger: #a23d35;
-  --danger-soft: #f8e9e6;
+  --accent: #182848;
+  --accent-hover: #111e3d;
+  --accent-soft: #e9edf6;
+  --accent-ink: #14274a;
+  --brand-blue: #1d5fc2;
+  --success: #0e7a38;
+  --success-soft: #dff6e5;
+  --success-bright: #8ff0a6;
+  --success-ink: #065f2e;
+  --warning: #9a4b0e;
+  --warning-soft: #fbebd9;
+  --danger: #b42318;
+  --danger-soft: #fbe3df;
   --live: var(--success);
   --live-soft: var(--success-soft);
   --caution-amber: var(--warning);
@@ -38,18 +42,18 @@
   --route-color-5: var(--map-route-5);
   --route-color-6: var(--map-route-6);
 
-  /* Neutral ramp: pale green-grey surfaces and dark, readable text roles. */
-  --neutral-0: #f8faf8;
-  --neutral-50: #eef2ef;
-  --neutral-100: #e3eae5;
-  --neutral-200: #d0dbd3;
-  --neutral-300: #aab8ad;
-  --neutral-400: #7b8a80;
-  --neutral-500: #5b6a60;
-  --neutral-600: #4c5d52;
-  --neutral-700: #35463b;
-  --neutral-800: #24332a;
-  --neutral-900: #17231f;
+  /* Neutral ramp: warm ivory surfaces and navy-grey text roles. */
+  --neutral-0: #fefdfb;
+  --neutral-50: #faf3e6;
+  --neutral-100: #f2ecdc;
+  --neutral-200: #e6dec8;
+  --neutral-300: #cdc5ae;
+  --neutral-400: #7e8595;
+  --neutral-500: #5f6470;
+  --neutral-600: #494f5e;
+  --neutral-700: #323a4c;
+  --neutral-800: #202a44;
+  --neutral-900: #0f1d38;
   --mist: var(--background);
   --focus: var(--accent);
   --skip-link-foreground: var(--neutral-0);
@@ -75,21 +79,21 @@
   --accent-100: #dce6f3;
   --accent-50: var(--accent-soft);
   --brand-50: var(--success-soft);
-  --brand-100: #d1e2d7;
-  --brand-200: #afcbb9;
-  --brand-300: #85ad94;
-  --brand-400: #4e8969;
+  --brand-100: #c7f2d4;
+  --brand-200: #9fe8b5;
+  --brand-300: #62d186;
+  --brand-400: #2faf62;
   --brand-500: var(--success);
   --brand-600: var(--success);
-  --brand-700: #145b41;
-  --brand-800: #124d38;
-  --brand-900: #103f30;
+  --brand-700: #0a5c2a;
+  --brand-800: #075224;
+  --brand-900: #05401c;
   --amber-500: var(--warning);
   --amber-100: var(--warning-soft);
   --amber-50: var(--warning-soft);
   --font-sans: "Work Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: var(--font-sans);
-  --font-data: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* taste-skill-ignore: tabular data labels use a dedicated mono face */
+  --font-data: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* taste-skill-ignore: tabular data labels use a dedicated mono face */
   --font-route: var(--font-data);
   --text-xs: .8125rem;
   --text-sm: .875rem;

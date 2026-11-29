@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#EEF2EF">
+  <meta name="theme-color" content="#FAF3E6">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>{% block title %}Matatu254{% endblock %}</title>
@@ -13,9 +13,9 @@
   <link rel="icon" type="image/png" href="{% static 'images/pwa-icon-192.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap"> <!-- taste-skill-ignore: IBM Plex Mono is reserved for numeric and route data -->
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=20261127d">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261127d">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap"> <!-- taste-skill-ignore: JetBrains Mono is reserved for numeric and route data -->
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=20261129c">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261129c">
   {% block extra_head %}{% endblock %}
 </head>
 <body{% if user.is_authenticated %} class="app-user{% if user.role == 'PASSANGER' %} narrow-shell{% endif %}{% if user.role == 'CONDUCTOR' %} app-conductor{% endif %}"{% endif %}>
@@ -75,6 +75,10 @@
 
   {% if user.is_authenticated and user.role == 'PASSANGER' %}
   <nav class="bottom-tabs is-visible" aria-label="Main navigation">
+    <a href="{% url 'core:dashboard' %}"{% if request.resolver_match.namespace == 'core' and request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>
+      <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg></span>
+      <span>Home</span>
+    </a>
     <a href="{% url 'explore:live-map' %}"{% if request.resolver_match.url_name == 'live-map' or request.resolver_match.url_name == 'journey-detail' %} aria-current="page"{% endif %}>
       <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
       <span>Map</span>

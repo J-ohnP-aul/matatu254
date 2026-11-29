@@ -9,27 +9,33 @@
   {% if stages %}
     <form method="post" action="{% url 'journeys:select-destination' trip.pk %}" class="destination-form">
       {% csrf_token %}
-      <label class="stage-search" for="stage-search"><span>Find a stage</span><input id="stage-search" type="search" placeholder="Search the route" autocomplete="off"></label>
+      <div class="stage-corridor" aria-label="Route corridor">
+        <span class="stage-corridor-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1h1.5a1.5 1.5 0 0 1 1.5 1.5V14a2 2 0 0 1-2 2h-.5"/><path d="M4 6v10a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V6"/><path d="M17 9h2"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="15.5" cy="18.5" r="1.5"/><path d="M7 10h6M7 13h4"/></svg>
+        </span>
+        <span class="stage-corridor-copy"><strong>{{ trip.route.name }}</strong><small>{{ trip.matatu.registration_number }}</small></span>
+        <span class="stage-corridor-count"><strong>{{ stages|length }}</strong> stages</span>
+      </div>
+      <label class="stage-search" for="stage-search"><span class="visually-hidden">Find a stage</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="stage-search" type="search" placeholder="Find a stage along the route" autocomplete="off"></label>
       <section class="route-stage-group" aria-labelledby="route-stage-heading">
-        <h2 id="route-stage-heading">{{ trip.route.name }}</h2>
-        <ol class="surface surface-pad stage-list route-stage-list">
+        <ol class="surface stage-list route-stage-list">
           {% for stage in stages %}
-            <li class="journey-stage" data-stage-name="{{ stage.name|lower }}">
+            <li class="journey-stage{% if forloop.first or forloop.last %} is-endpoint{% endif %}" data-stage-name="{{ stage.name|lower }}">
               <span class="stage-number" aria-hidden="true">{{ stage.sequence_order }}</span>
               <label class="stage-choice">
-                <input type="radio" name="destination_stage_id" value="{{ stage.id }}"{% if forloop.first %} checked{% endif %}>
-                <span><strong>{{ stage.name }}</strong><small>Stage {{ stage.sequence_order }}</small></span>
+                <input type="radio" name="destination_stage_id" value="{{ stage.id }}" data-stage-label="{{ stage.name }}"{% if forloop.first %} checked{% endif %}>
+                <span><strong>{{ stage.name }}{% if forloop.first %} <span class="badge route-endpoint">Origin</span>{% elif forloop.last %} <span class="badge route-endpoint is-terminus">Terminus</span>{% endif %}</strong><small>Stage {{ stage.sequence_order }} of {{ stages|length }}</small></span>
               </label>
               <span class="stage-map-marker" aria-hidden="true"></span>
             </li>
           {% endfor %}
         </ol>
       </section>
-      <div class="stage-confirm"><p id="selected-stage-copy" role="status" aria-live="polite">Selected: {{ stages.0.name }}</p><button type="submit" class="btn btn-primary" data-vibrate>Confirm destination</button></div>
+      <div class="stage-confirm"><p id="selected-stage-copy" class="visually-hidden" role="status" aria-live="polite">Selected: {{ stages.0.name }}</p><button type="submit" class="btn btn-primary stage-confirm-btn" id="confirm-destination-btn" data-vibrate>Start journey to {{ stages.0.name }}</button></div>
     </form>
   {% else %}
     <div class="surface empty-state"><h2>This route has no stages yet</h2><p>Ask the matatu crew to confirm your stop before you travel.</p><a class="btn btn-secondary" href="{% url 'journeys:scan-qr' %}">Scan another vehicle</a></div>
   {% endif %}
 </section>
 {% endblock %}
-{% block scripts %}<script defer src="{% static 'js/destination-select.js' %}?v=20261121f"></script>{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/destination-select.js' %}?v=20261129"></script>{% endblock %}

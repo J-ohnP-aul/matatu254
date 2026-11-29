@@ -10,9 +10,11 @@
       });
     });
   }
+  const confirmBtn = document.getElementById('confirm-destination-btn');
   radios.forEach((radio) => radio.addEventListener('change', () => {
-    const label = radio.closest('label')?.querySelector('strong')?.textContent;
+    const label = radio.dataset.stageLabel || radio.closest('label')?.querySelector('strong')?.textContent;
     if (summary && label) summary.textContent = `Selected: ${label}`;
+    if (confirmBtn && label) confirmBtn.textContent = `Start journey to ${label}`;
     navigator.vibrate?.(10);
   }));
 })();

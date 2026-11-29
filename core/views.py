@@ -48,6 +48,12 @@ def dashboard(request):
   context = {}
   if request.user.role == 'PASSANGER':
     context['active_journey'] = get_active_journey(request.user)
+    if context['active_journey']:
+      route = context['active_journey'].trip.route
+      context['trip_stage_total'] = route.stages.count()
+      first_stage = route.stages.order_by('sequence_order').first()
+      context['trip_first_stage'] = first_stage.name if first_stage else ''
+      context['trip_operator'] = context['active_journey'].trip.matatu.operator
     context['recent_journeys'] = JourneySession.objects.filter(
       passenger=request.user, status=JourneySession.Status.ENDED
     ).select_related(

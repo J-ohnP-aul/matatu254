@@ -16,31 +16,79 @@
       <section class="trip-card" aria-labelledby="trip-card-title">
         <header class="trip-card-top">
           <span class="trip-card-status"><span class="trip-card-dot" aria-hidden="true"></span>Trip in progress</span>
-          <span class="trip-card-plate">{{ active_journey.trip.matatu.registration_number }}</span>
+          <span class="trip-card-plate">{{ active_journey.trip.matatu.registration_number }}{% if trip_operator %} • {{ trip_operator }}{% endif %}</span>
         </header>
-        <h2 id="trip-card-title">{{ active_journey.trip.route.name }}</h2>
-        <p class="trip-card-dest">Getting off at <strong>{{ active_journey.destination_stage.name }}</strong></p>
-        <div class="trip-card-live" id="trip-live" data-tracking-url="{% url 'journeys:tracking-data' active_journey.pk %}">
-          <p class="trip-card-live-line"><span>Next stop</span> <strong id="trip-next-stage">checking…</strong></p>
-          <div class="trip-card-progress" role="progressbar" aria-label="Journey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <span id="trip-progress-fill"></span>
+        <div class="trip-card-route">
+          <span class="trip-card-initial" aria-hidden="true">{{ active_journey.trip.route.name|first|upper }}</span>
+          <div class="trip-card-route-body">
+            <h2 id="trip-card-title">{{ active_journey.trip.route.name }}</h2>
+            <p>Getting off at <strong>{{ active_journey.destination_stage.name }}</strong></p>
           </div>
-          <p class="trip-card-eta" id="trip-eta">waiting for the vehicle…</p>
+          <a class="trip-card-go" href="{% url 'journeys:journey-detail' active_journey.pk %}" aria-label="Open live journey">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </a>
         </div>
-        <a class="trip-card-open" href="{% url 'journeys:journey-detail' active_journey.pk %}">
-          Open live journey
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        <div class="trip-card-live" id="trip-live" data-tracking-url="{% url 'journeys:tracking-data' active_journey.pk %}" data-live-url="{% url 'live-vehicles' %}" data-stage-total="{{ trip_stage_total }}" data-stage-first="{{ trip_first_stage }}" data-stage-dest="{{ active_journey.destination_stage.name }}">
+          <p class="trip-card-live-line">
+            <span class="trip-card-next">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              Next stop: <strong id="trip-next-stage">checking…</strong>
+            </span>
+            <span class="trip-card-mins" id="trip-eta">waiting…</span>
+          </p>
+          <div class="stage-segments" id="trip-segments" aria-hidden="true"></div>
+          <p class="stage-seg-labels">
+            <span id="trip-seg-first">{{ trip_first_stage }}</span>
+            <span class="stage-seg-mid" id="trip-seg-left">tracking stages…</span>
+            <span id="trip-seg-dest">{{ active_journey.destination_stage.name }}</span>
+          </p>
+        </div>
+      </section>
+
+      <section class="boarding-panel" aria-labelledby="boarding-title">
+        <span class="boarding-thumb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M17 17h.01M21 17v4h-4"/></svg>
+        </span>
+        <div class="boarding-copy">
+          <strong id="boarding-title">Boarding a new matatu?</strong>
+          <p>Scan the QR inside the vehicle to start tracking its stages.</p>
+        </div>
+        <a class="btn boarding-scan" href="{% url 'journeys:scan-qr' %}" data-vibrate aria-label="Scan QR to board">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M17 17h.01M21 17v4h-4"/></svg>
         </a>
       </section>
-      <section class="boarding-panel" aria-labelledby="boarding-title">
-        <div class="boarding-copy">
-          <strong id="boarding-title">Boarding another matatu?</strong>
-          <p>Scanning its QR starts a new journey and closes this one.</p>
-        </div>
-        <a class="btn boarding-scan" href="{% url 'journeys:scan-qr' %}" data-vibrate>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M17 17h.01M21 17v4h-4"/></svg>
-          Scan QR
+
+      <div class="feature-grid">
+        <a class="feature-tile" href="{% url 'journeys:history' %}">
+          <span class="feature-icon is-fare" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+          </span>
+          <span class="feature-label">Fare check</span>
         </a>
+        <a class="feature-tile" href="{% url 'notifications:list' %}">
+          <span class="feature-icon is-desk" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+          </span>
+          <span class="feature-label">Sacco desk</span>
+        </a>
+        <a class="feature-tile" href="{% url 'explore:live-map' %}">
+          <span class="feature-icon is-jam" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 22 20H2Z"/><path d="M12 10v4M12 17h.01"/></svg>
+          </span>
+          <span class="feature-label">Jam alert</span>
+        </a>
+      </div>
+
+      <section class="traffic-card" id="traffic-card" aria-label="Fleet status">
+        <span class="traffic-thumb" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16c2-6 5-9 8-9s6 3 8 9"/><circle cx="9" cy="14" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="11" r="1.6" fill="currentColor" stroke="none"/><path d="M3 20h18"/></svg>
+        </span>
+        <div class="traffic-body">
+          <span class="traffic-status" id="traffic-status">checking fleet…</span>
+          <strong class="traffic-title" id="traffic-title">Matatu254 fleet</strong>
+          <small class="traffic-sub" id="traffic-sub">latest vehicle positions from the live map</small>
+        </div>
+        <span class="traffic-badge" id="traffic-badge">…</span>
       </section>
     {% else %}
       <a class="action-card" href="{% url 'journeys:scan-qr' %}" data-vibrate>
@@ -55,12 +103,15 @@
       </a>
     {% endif %}
 
-    <div class="section-heading"><h2>Recent destinations</h2><a href="{% url 'journeys:history' %}">All trips</a></div>
+    <div class="section-heading"><h2>Recent destinations</h2><a class="all-trips-link" href="{% url 'journeys:history' %}">All trips <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
     {% if recent_journeys %}
       <div class="journey-links">
         {% for journey in recent_journeys %}
           <a class="journey-link surface" href="{% url 'journeys:history' %}">
-            <span class="journey-link-copy"><strong>{{ journey.destination_stage.name }}</strong><small>{{ journey.trip.route.name }}</small><small>{{ journey.end_time|date:'M j' }}</small></span>
+            <span class="journey-link-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </span>
+            <span class="journey-link-copy"><strong>{{ journey.destination_stage.name }} Stage</strong><small>{{ journey.trip.route.name }}</small><small>{{ journey.end_time|date:'M j' }}</small></span>
             <span class="action-card-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
           </a>
         {% endfor %}
@@ -68,9 +119,18 @@
     {% else %}
       <div class="surface empty-state"><h2>No saved destinations yet</h2><p>Your completed matatu journeys will appear here for a quick reminder.</p></div>
     {% endif %}
+
+    <section class="alert-callout" aria-labelledby="alert-callout-title">
+      <span class="alert-callout-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      </span>
+      <h2 id="alert-callout-title">Need stage reminders?</h2>
+      <p>Turn on phone alerts and Matatu254 will ping you as your stage approaches.</p>
+      <a class="btn btn-primary alert-callout-btn" href="{% url 'notifications:list' %}">Configure alerts</a>
+    </section>
   {% elif user.role == 'ADMIN' %}
     <section class="surface surface-pad"><h2>Fleet and route controls</h2><p>Manage vehicles, route stages, and active trips.</p><a class="btn btn-primary" href="{% url 'management:dashboard' %}">Manage operations</a></section>
   {% endif %}
 </section>
 {% endblock %}
-{% block scripts %}{% if active_journey %}<script type="module" src="{% static 'js/dashboard-trip.js' %}?v=20261129"></script>{% endif %}{% endblock %}
+{% block scripts %}{% if active_journey %}<script type="module" src="{% static 'js/dashboard-trip.js' %}?v=20261129b"></script>{% endif %}{% endblock %}

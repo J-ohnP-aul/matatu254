@@ -8,8 +8,8 @@
   <header class="page-heading"><div><h1>Scan your matatu</h1><p>Scan the QR code inside the vehicle to see its active route.</p></div></header>
   {% if active_journey %}
     <section class="destination-alert active-journey-note" role="status">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 19 9l-3 11H8L5 9z"/><circle cx="12" cy="13" r="2"/></svg>
-      <span>You're already tracking <strong>{{ active_journey.trip.route.name }}</strong> to {{ active_journey.destination_stage.name }}. Scanning another matatu and picking a stage will close it and start the new one.</span>
+      <span class="alert-flag">Active trip detected</span>
+      <span class="alert-route">You're tracking <strong>{{ active_journey.trip.route.name }}</strong> — getting off at {{ active_journey.destination_stage.name }}. Scanning another matatu will close it and start the new one.</span>
       <span class="note-actions">
         <a class="btn btn-secondary btn-sm" href="{% url 'journeys:journey-detail' active_journey.pk %}">Open journey</a>
         <a class="btn btn-danger btn-sm" href="{% url 'journeys:end-journey' active_journey.pk %}">End it</a>
@@ -20,7 +20,9 @@
     <section class="surface surface-pad scan-panel" aria-label="QR code scanner">
       <div class="scanner-frame">
         <video id="scanner" class="scanner-video" playsinline muted hidden aria-label="Camera view for scanning the matatu QR code"></video>
-        <div class="scan-viewfinder" aria-hidden="true"></div>
+        <div class="scan-viewfinder" aria-hidden="true">
+          <p class="scan-reticle">Align reticle</p>
+        </div>
       </div>
       <p id="scan-status" class="scan-status" role="status" aria-live="polite">Camera access is used only to read the vehicle QR code.</p>
       <button id="start-scan" type="button" class="btn btn-primary" data-vibrate>Open camera</button>
@@ -30,10 +32,15 @@
     </section>
     <section id="manual-entry" class="surface manual-entry" aria-labelledby="manual-entry-title">
       <h2 id="manual-entry-title">Enter the code instead</h2>
-      <p>Type the code printed below the QR, for example <strong>MAT-0001</strong>.</p>
-      <label for="manual-code">Matatu code</label>
+      <p>Type the code printed below the QR plate inside the matatu.</p>
+      <label class="scan-manual-label" for="manual-code">Matatu code</label>
       <input type="text" id="manual-code" class="field-input" placeholder="MAT-0001" autocomplete="off" autocapitalize="characters">
-      <button id="submit-manual" type="button" class="btn btn-secondary">Continue with code</button>
+      <button id="submit-manual" type="button" class="btn btn-primary">Continue with code</button>
+    </section>
+    <section class="surface scan-help" aria-labelledby="scan-help-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.6.5 1 1.2 1 2v.5h6v-.5c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg>
+      <h2 id="scan-help-title">Where to find the code?</h2>
+      <p>Look for the Matatu254 QR plate inside the matatu — usually on the partition behind the driver or on the seat headrests. Ask the crew if it is not visible.</p>
     </section>
   </div>
 </section>

@@ -4,7 +4,7 @@
 {% block app_title %}Crew dashboard{% endblock %}
 {% block content %}
 <section class="page-shell crew-dashboard">
-  <header class="page-heading"><div><h1>Your shift</h1><p>Trip status and passenger destinations in one place.</p></div></header>
+  <header class="page-heading"><div><span class="crew-kicker">Crew terminal</span><h1>Your shift</h1><p>Trip status and passenger destinations in one place.</p></div></header>
   {% if not matatu %}
     <div class="surface empty-state crew-empty">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-1-8H6l-1 8Z"/><path d="M7 9l1-4h8l1 4M7 17v2m10-2v2M8 13h.01M16 13h.01"/></svg>
@@ -73,7 +73,7 @@
           <div class="crew-stage-list">
             {% for row in stage_counts %}
               <a class="crew-stage-row{% if row.count == 0 %} is-empty{% endif %}" href="{% url 'conductor:passengers' %}?stage={{ row.stage.pk }}" data-stage-order="{{ row.stage.sequence_order }}">
-                <span class="crew-stage-copy"><strong>{{ row.stage.name }}</strong><small>Stage {{ row.stage.sequence_order }}</small></span>
+                <span class="crew-stage-copy"><strong>{{ row.stage.name }}{% if forloop.last %} <span class="badge route-endpoint is-terminus">Terminus</span>{% endif %}</strong><small>Stage {{ row.stage.sequence_order }}</small></span>
                 <span class="crew-stage-count"><strong class="live-count" data-stage-count>{{ row.count }}</strong><span data-stage-unit>passenger{{ row.count|pluralize }}</span></span>
                 <svg class="crew-stage-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
               </a>

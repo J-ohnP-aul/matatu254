@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap"> <!-- taste-skill-ignore: JetBrains Mono is reserved for numeric and route data -->
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=20261129c">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261129ad">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261129af">
   {% block extra_head %}{% endblock %}
 </head>
 <body{% if user.is_authenticated %} class="app-user{% if user.role == 'PASSANGER' %} narrow-shell{% endif %}{% if user.role == 'CONDUCTOR' %} app-conductor{% endif %}"{% endif %}>

@@ -10,6 +10,10 @@
     </span>
     <span>Matatu<span class="brand-accent">254</span></span>
   </div>
+  <nav class="auth-tabs" aria-label="Account access">
+    <a class="auth-tab" href="{% url 'accounts:login' %}">Sign in</a>
+    <a class="auth-tab is-active" aria-current="page" href="{% url 'accounts:register' %}">Create account</a>
+  </nav>
   <h1>Create your account</h1>
   <p class="muted">Register to save journeys and receive stop alerts.</p>
 

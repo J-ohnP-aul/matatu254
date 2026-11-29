@@ -9,6 +9,10 @@
       </span>
       <span>Matatu<span class="brand-accent">254</span></span>
     </div>
+    <nav class="auth-tabs" aria-label="Account access">
+      <a class="auth-tab is-active" aria-current="page" href="{% url 'accounts:login' %}">Sign in</a>
+      <a class="auth-tab" href="{% url 'accounts:register' %}">Create account</a>
+    </nav>
     <h1>Sign in</h1>
     <p class="muted">Check your journey, saved trips, or crew tools.</p>
     {% if form.errors %}<div class="alert alert-error" role="alert">Your username and password did not match. Try again.</div>{% endif %}

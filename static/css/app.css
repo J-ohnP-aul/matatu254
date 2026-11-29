@@ -5164,3 +5164,45 @@ textarea[aria-invalid="true"]:focus {
   margin: 0;
   align-self: center;
 }
+
+/* Page 11: auth tab switcher + mono-caps field labels */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+}
+.auth-tab {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-standard), background var(--dur-fast) var(--ease-standard);
+}
+.auth-tab:hover {
+  color: var(--ink);
+}
+.auth-tab.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--neutral-0);
+}
+.auth-tab:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus);
+  outline-offset: 2px;
+}
+.form-panel label {
+  color: var(--ink-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}

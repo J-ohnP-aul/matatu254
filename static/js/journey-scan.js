@@ -47,6 +47,8 @@
   let detector = null;
   let animationFrame = null;
   let submitWatchdog = null;
+  let candidateCode = '';
+  let candidateFrames = 0;
 
   function transition(next) {
     if (!TRANSITIONS[state].includes(next)) return false;
@@ -64,7 +66,10 @@
     stream?.getTracks().forEach((track) => track.stop());
     stream = null;
     video.srcObject = null;
+    video.hidden = true;
     frame?.classList.remove('is-scanning');
+    candidateCode = '';
+    candidateFrames = 0;
   }
 
   function submitCode(rawCode) {
@@ -108,10 +113,23 @@
     try {
       const [result] = await detector.detect(video);
       if (result?.rawValue) {
-        setStatus('Matatu QR found. Opening its route…');
-        stopCamera();
-        submitCode(result.rawValue); // SCANNING -> PROCESSING (guarded)
-        return;
+        const value = result.rawValue.trim();
+        if (value === candidateCode) candidateFrames += 1;
+        else {
+          candidateCode = value;
+          candidateFrames = 1;
+        }
+        // Require a stable decode across several frames. Mobile camera
+        // decoders can emit transient values while autofocus/exposure settles.
+        if (candidateFrames >= 3) {
+          setStatus('Matatu QR found. Opening its route…');
+          stopCamera();
+          submitCode(value); // SCANNING -> PROCESSING (guarded)
+          return;
+        }
+      } else {
+        candidateCode = '';
+        candidateFrames = 0;
       }
     } catch (_) {
       // A frame may not be decodable while the camera is moving; keep scanning.
@@ -137,6 +155,8 @@
     startButton.textContent = 'Opening camera…';
     setStatus('Allow camera access and hold the matatu QR inside the frame.');
     try {
+      candidateCode = '';
+      candidateFrames = 0;
       detector = new BarcodeDetector({ formats: ['qr_code'] });
       stream = await navigator.mediaDevices.getUserMedia({
         audio: false,

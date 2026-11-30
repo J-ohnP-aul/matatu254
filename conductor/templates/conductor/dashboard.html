@@ -42,13 +42,13 @@
       </section>
       <p class="crew-refresh-status" id="crew-refresh-status" role="status" aria-live="polite">Live trip data · updated just now</p>
       <section class="crew-stats" aria-label="Current passenger summary">
-        <div class="crew-stat crew-stat-primary">
-          <strong id="crew-total-count" class="live-count">{{ total_passengers }}</strong>
-          <span>Onboard now</span>
+        <div class="crew-hero">
+          <strong id="crew-total-count" class="live-count"><span class="crew-hero-digits" aria-hidden="true">{{ total_passengers|stringformat:"02d" }}</span><span class="visually-hidden">{{ total_passengers }}</span></strong>
+          <span class="crew-hero-label">Onboard now</span>
         </div>
         <div class="crew-stats-secondary">
-          <div class="crew-stat crew-stat-compact"><strong id="crew-occupied-stage-count">{{ occupied_stage_count }}</strong><span>Stops with passengers</span></div>
-          <div class="crew-stat crew-stat-compact"><strong id="crew-arrived-count">{{ arrived_passengers }}</strong><span>Arrived</span></div>
+          <p class="crew-mini-row"><span>Stops with pax</span><strong id="crew-occupied-stage-count">{{ occupied_stage_count }}</strong></p>
+          <p class="crew-mini-row"><span>Arrived</span><strong id="crew-arrived-count">{{ arrived_passengers }}</strong></p>
         </div>
       </section>
       <section
@@ -72,9 +72,10 @@
           <div class="section-heading"><div><h2 id="crew-count-heading">Passengers by destination</h2><p>Stage totals update while your trip is active.</p></div></div>
           <div class="crew-stage-list">
             {% for row in stage_counts %}
-              <a class="crew-stage-row{% if row.count == 0 %} is-empty{% endif %}" href="{% url 'conductor:passengers' %}?stage={{ row.stage.pk }}" data-stage-order="{{ row.stage.sequence_order }}">
-                <span class="crew-stage-copy"><strong>{{ row.stage.name }}{% if forloop.last %} <span class="badge route-endpoint is-terminus">Terminus</span>{% endif %}</strong><small>Stage {{ row.stage.sequence_order }}</small></span>
-                <span class="crew-stage-count"><strong class="live-count" data-stage-count>{{ row.count }}</strong><span data-stage-unit>passenger{{ row.count|pluralize }}</span></span>
+              <a class="crew-stage-row{% if row.count == 0 %} is-empty{% endif %}{% if forloop.last %} is-terminus{% endif %}" href="{% url 'conductor:passengers' %}?stage={{ row.stage.pk }}" data-stage-order="{{ row.stage.sequence_order }}">
+                <span class="crew-stage-index" aria-hidden="true">{{ row.stage.sequence_order|stringformat:"02d" }}</span>
+                <span class="crew-stage-copy"><strong>{{ row.stage.name }}{% if forloop.last %} <span class="badge crew-terminus-badge">Terminus</span>{% endif %}</strong><small>Stage {{ row.stage.sequence_order }}</small></span>
+                <span class="crew-stage-count"><strong class="live-count" data-stage-count>{{ row.count }}</strong></span>
                 <svg class="crew-stage-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
               </a>
             {% endfor %}
@@ -88,4 +89,4 @@
   {% endif %}
 </section>
 {% endblock %}
-{% block scripts %}<script defer src="{% static 'js/conductor-dashboard.js' %}?v=20261127"></script><script defer src="{% static 'js/push-notifications.js' %}?v=20261127"></script>{% endblock %}
+{% block scripts %}<script defer src="{% static 'js/conductor-dashboard.js' %}?v=20261129"></script><script defer src="{% static 'js/push-notifications.js' %}?v=20261127"></script>{% endblock %}

@@ -70,14 +70,14 @@ def latest_position(request, trip_id):
     })
 
 
-@login_required
 @require_GET
 def live_vehicles(request):
   """Return all active trips with their latest cached position.
 
-  Read-only feed for the public live map. Positions come from the same
-  ActiveTrip cache the journey screens read, so freshness semantics
-  (is_stale / gps_age_seconds) are identical.
+  Read-only feed for the public live map and the landing route board.
+  Positions come from the same ActiveTrip cache the journey screens
+  read, so freshness semantics (is_stale / gps_age_seconds) are
+  identical. No personal data — aggregate fleet positions only.
   """
   trips = (
     ActiveTrip.objects

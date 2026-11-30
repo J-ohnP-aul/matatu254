@@ -2277,59 +2277,69 @@ tbody tr:hover {
   background: currentColor;
   box-shadow: 0 0 0 .1875rem rgba(133, 173, 148, .22);
 }
+/* Crew summary card (Stitch screen 12): hero count beside one soft inset
+   box. No inner rules — the inset surface carries the grouping. */
 .crew-stats {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: space-between;
+  gap: var(--space-4);
   margin-bottom: var(--space-5);
+  padding: var(--space-4);
   border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-2xl);
   background: var(--surface);
 }
-.crew-stat {
+.crew-hero {
   display: grid;
+  flex: 0 0 auto;
   gap: var(--space-1);
-  padding: var(--space-4);
 }
-.crew-stat-primary strong {
-  font-family: var(--font-data);
-  font-size: clamp(2.25rem, 2rem + 1.2vw, 2.75rem);
-  font-weight: 600;
+.crew-hero strong {
+  color: var(--neutral-900);
+  font-family: var(--font-sans);
+  font-size: 2.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.025em;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
 }
-.crew-stat-primary span {
+.crew-hero-label {
   color: var(--ink-muted);
-  font-size: var(--text-sm);
-  font-weight: 650;
+  font-size: .6875rem;
+  font-weight: 600;
+  letter-spacing: .05em;
+  text-transform: uppercase;
 }
 .crew-stats-secondary {
   display: grid;
-  gap: 0;
-  border-left: var(--border-width) solid var(--border);
+  flex: 1;
+  min-width: 0;
+  align-content: center;
+  gap: .625rem;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--surface-raised);
 }
-.crew-stat-compact {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
+.crew-mini-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--neutral-700);
+  font-size: var(--text-sm);
 }
-.crew-stat-compact + .crew-stat-compact {
-  border-top: var(--border-width) solid var(--border);
+.crew-mini-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.crew-stat-compact strong {
-  min-width: 1.5ch;
+.crew-mini-row strong {
+  color: var(--neutral-900);
   font-family: var(--font-data);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-.crew-stat-compact span {
-  color: var(--ink-muted);
-  font-size: var(--text-xs);
-  font-weight: 650;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 .push-strip {
   display: flex;
@@ -3101,18 +3111,6 @@ html.has-page-transition-fallback[data-nav-direction="back"] .main {
   .crew-trip-card .btn {
     width: 100%;
   }
-  .crew-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .crew-stat {
-    padding: var(--space-3) var(--space-2);
-  }
-  .crew-stat strong {
-    font-size: var(--text-md);
-  }
-  .crew-stat span {
-    font-size: var(--text-xs);
-  }
   .passenger-stage-person {
     grid-template-columns: minmax(0, 1fr) auto;
   }
@@ -3410,7 +3408,6 @@ html.has-page-transition-fallback[data-nav-direction="back"] .main {
   padding-inline: var(--space-3);
   white-space: nowrap;
 }
-.crew-stat strong,
 .crew-stage-count strong,
 #passenger-total-count,
 .passenger-stage-person time {
@@ -3541,9 +3538,6 @@ html.has-page-transition-fallback[data-nav-direction="back"] .main {
   }
   .crew-console {
     padding: var(--space-4);
-  }
-  .crew-stat-primary span {
-    max-width: 14ch;
   }
   .crew-stage-row {
     min-height: 3.75rem;
@@ -5320,4 +5314,35 @@ textarea[aria-invalid="true"]:focus {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-1-5);
+}
+
+/* Page 12 amendment: crew stage-row index + compact counts + mint terminus row */
+.crew-stage-index {
+  width: 1.75rem;
+  flex: 0 0 auto;
+  color: var(--ink-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.crew-stage-row.is-terminus {
+  background: var(--success-soft);
+  border-radius: var(--radius-md);
+  border-bottom-color: transparent;
+}
+.crew-stage-row.is-terminus + .crew-stage-row {
+  border-top-color: transparent;
+}
+.crew-stage-row.is-terminus .crew-stage-index {
+  color: var(--success);
+  font-weight: 700;
+}
+.crew-stage-row.is-terminus .crew-stage-count strong {
+  color: var(--success);
+}
+.crew-terminus-badge {
+  background: var(--accent);
+  color: var(--neutral-0);
 }

@@ -17,10 +17,15 @@
       });
       if (!response.ok) throw new Error(`Crew count request failed: ${response.status}`);
       const data = await response.json();
+      // The hero count is shown zero-padded ("02"); screen readers get the plain number.
       const total = document.getElementById('crew-total-count');
-      const nextTotal = String(data.total_passengers);
-      if (total.textContent !== nextTotal) {
-        total.textContent = nextTotal;
+      const totalDigits = total?.querySelector('.crew-hero-digits');
+      const totalSpoken = total?.querySelector('.visually-hidden');
+      const plainTotal = String(data.total_passengers);
+      const nextTotal = plainTotal.padStart(2, '0');
+      if (totalDigits && totalDigits.textContent !== nextTotal) {
+        totalDigits.textContent = nextTotal;
+        if (totalSpoken) totalSpoken.textContent = plainTotal;
         total.classList.remove('is-changed');
         requestAnimationFrame(() => total.classList.add('is-changed'));
       }

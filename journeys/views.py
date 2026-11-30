@@ -19,6 +19,7 @@ from journeys.services import (
 from r_outes.routes_services import is_near_stage
 
 
+@login_required(login_url="accounts:register")
 def scan_qr(request):
     """Render the camera scanner page.
 
@@ -26,12 +27,11 @@ def scan_qr(request):
     banner with their journey, and picking a stage on another matatu
     closes the old journey (see select_destination).
     """
-    active_journey = None
-    if request.user.is_authenticated:
-        active_journey = get_active_journey(request.user)
+    active_journey = get_active_journey(request.user)
     return render(request, "journeys/scan.html", {"active_journey": active_journey})
 
 
+@login_required(login_url="accounts:register")
 def scan_result(request):
     """Process scanned QR code_value"""
     if request.method != "POST":

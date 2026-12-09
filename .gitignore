@@ -5,8 +5,6 @@
 # Django
 *.pyc
 __pycache__/
-db.sqlite3
-db.sqlite3.backup
 media/
 
 # Static files (collected)
@@ -88,6 +86,8 @@ tmp/
 *.sqlite3
 *.db
 *.dump
+!db.sqlite3
+!db.sqlite3.backup
 
 # Ignore any app-local generated map data or analysis capture folders
 # (kept above; do not add generic app folders like agent/, map/, or chat/ here)

@@ -1,0 +1,96 @@
+/* Conductor management: operational crew administration. */
+.conductor-toolbar {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(10rem, 14rem) minmax(11rem, 15rem) auto;
+  align-items: end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+}
+.conductor-toolbar .admin-field input,
+.conductor-toolbar .admin-field select,
+.conductor-form-page .admin-field input,
+.conductor-form-page .admin-field select {
+  width: 100%;
+}
+.conductor-toolbar-actions,
+.conductor-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.conductor-toolbar-actions {
+  align-items: center;
+}
+.conductor-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.conductor-form-full {
+  grid-column: 1 / -1;
+}
+.conductor-active-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  cursor: pointer;
+}
+.conductor-active-toggle input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: var(--space-1);
+}
+.conductor-active-toggle span {
+  display: grid;
+  gap: var(--space-1);
+}
+.conductor-active-toggle small {
+  color: var(--ink-muted);
+}
+.conductor-person,
+.conductor-account {
+  display: grid;
+  gap: var(--space-1);
+}
+.conductor-code,
+.conductor-account span {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+.conductor-code {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+.conductor-account span:first-child {
+  color: var(--ink);
+  font-weight: 600;
+}
+.conductor-table td,
+.conductor-table th {
+  vertical-align: middle;
+}
+
+@media (max-width: 48rem) {
+  .conductor-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .conductor-toolbar-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .conductor-toolbar-actions .btn {
+    width: 100%;
+  }
+  .conductor-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .conductor-form-full {
+    grid-column: auto;
+  }
+}

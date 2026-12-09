@@ -9,6 +9,11 @@ urlpatterns = [
     path("matatus/create/", views.matatu_create, name="matatu-create"),
     path("matatus/<int:pk>/edit/", views.matatu_edit, name="matatu-edit"),
     path("matatus/<int:pk>/qr/", views.matatu_qr, name="matatu-qr"),
+    # Conductor management
+    path("conductors/", views.conductor_list, name="conductor-list"),
+    path("conductors/create/", views.conductor_create, name="conductor-create"),
+    path("conductors/<int:pk>/edit/", views.conductor_edit, name="conductor-edit"),
+    path("conductors/<int:pk>/status/", views.conductor_status, name="conductor-status"),
     # Route management
     path("routes/", views.route_list, name="route-list"),
     path("routes/create/", views.route_create, name="route-create"),

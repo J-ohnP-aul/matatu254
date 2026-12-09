@@ -14,6 +14,7 @@
     <div class="stat-cell"><strong class="stat-value">{{ stats.total_routes }}</strong><span class="stat-title">Routes</span></div>
     <div class="stat-cell"><strong class="stat-value">{{ stats.total_stages }}</strong><span class="stat-title">Stages</span></div>
     <div class="stat-cell"><strong class="stat-value">{{ stats.total_passengers }}</strong><span class="stat-title">Passengers</span></div>
+    <div class="stat-cell"><strong class="stat-value">{{ stats.total_conductors }}</strong><span class="stat-title">Conductors</span></div>
   </section>
 
   <div class="management-dashboard-grid">
@@ -45,6 +46,7 @@
       <section class="surface surface-pad"><h2>Quick links</h2><p class="muted">Jump to a management area.</p>
         <nav aria-label="Management areas" class="journey-links">
           <a class="journey-link" href="{% url 'management:matatu-list' %}"><span><strong>Manage matatus</strong><small>Fleet and QR codes</small></span></a>
+          <a class="journey-link" href="{% url 'management:conductor-list' %}"><span><strong>Manage conductors</strong><small>Crew accounts and assignments</small></span></a>
           <a class="journey-link" href="{% url 'management:route-list' %}"><span><strong>Manage routes</strong><small>Routes and stages</small></span></a>
           <a class="journey-link" href="{% url 'management:trip-list' %}"><span><strong>Trip history</strong><small>Review all trips</small></span></a>
           <a class="journey-link" href="{% url 'management:system-config' %}"><span><strong>System settings</strong><small>Configure the service</small></span></a>

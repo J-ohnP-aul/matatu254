@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Conductors · Management{% endblock %}
+{% block app_title %}Conductors{% endblock %}
+{% block content %}
+<section class="page-shell admin-list conductor-management">
+  <header class="page-heading">
+    <div><h1>Conductors</h1><p>Account status and vehicle assignments.</p></div>
+    <a class="btn btn-primary" href="{% url 'management:conductor-create' %}">Add conductor</a>
+  </header>
+
+  <section class="stat-strip conductor-stats" aria-label="Conductor totals">
+    <div class="stat-cell"><strong class="stat-value">{{ active_count }}</strong><span class="stat-title">Active</span></div>
+    <div class="stat-cell"><strong class="stat-value">{{ inactive_count }}</strong><span class="stat-title">Inactive</span></div>
+    <div class="stat-cell"><strong class="stat-value">{{ assigned_count }}</strong><span class="stat-title">Assigned</span></div>
+  </section>
+
+  <form class="surface conductor-toolbar" method="get">
+    <div class="admin-field conductor-search">
+      <label for="conductor-search">Search</label>
+      <input id="conductor-search" type="search" name="q" value="{{ search }}" placeholder="Name, phone, username or CND-ID" autocomplete="off">
+    </div>
+    <div class="admin-field">
+      <label for="conductor-status">Status</label>
+      <select id="conductor-status" name="status">
+        <option value=""{% if not status_filter %} selected{% endif %}>All statuses</option>
+        <option value="active"{% if status_filter == 'active' %} selected{% endif %}>Active</option>
+        <option value="inactive"{% if status_filter == 'inactive' %} selected{% endif %}>Inactive</option>
+      </select>
+    </div>
+    <div class="admin-field">
+      <label for="conductor-assignment">Assignment</label>
+      <select id="conductor-assignment" name="assignment">
+        <option value=""{% if not assignment_filter %} selected{% endif %}>All assignments</option>
+        <option value="assigned"{% if assignment_filter == 'assigned' %} selected{% endif %}>Assigned</option>
+        <option value="unassigned"{% if assignment_filter == 'unassigned' %} selected{% endif %}>Unassigned</option>
+      </select>
+    </div>
+    <div class="conductor-toolbar-actions">
+      <button class="btn btn-primary" type="submit">Filter</button>
+      {% if search or status_filter or assignment_filter %}<a class="btn btn-outline" href="{% url 'management:conductor-list' %}">Clear</a>{% endif %}
+    </div>
+  </form>
+
+  {% if conductors %}
+    <div class="surface table-wrap conductor-table-wrap">
+      <table class="conductor-table">
+        <thead><tr><th>Conductor</th><th>Account</th><th>Assignment</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for row in conductors %}
+            {% with conductor=row.user %}
+            <tr>
+              <td>
+                <div class="conductor-person">
+                  <strong>{{ conductor.first_name|default:conductor.username }}{% if conductor.last_name %} {{ conductor.last_name }}{% endif %}</strong>
+                  <span class="conductor-code">{{ row.code }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="conductor-account">
+                  <span>@{{ conductor.username }}</span>
+                  {% if conductor.phone_number %}<span>{{ conductor.phone_number }}</span>{% else %}<span class="muted">No phone</span>{% endif %}
+                </div>
+              </td>
+              <td>{% if row.matatu %}<strong>{{ row.matatu.registration_number }}</strong>{% else %}<span class="muted">Unassigned</span>{% endif %}</td>
+              <td>{% if conductor.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-error">Inactive</span>{% endif %}</td>
+              <td>
+                <div class="table-actions">
+                  <a class="btn btn-secondary btn-sm" href="{% url 'management:conductor-edit' conductor.pk %}">Edit</a>
+                  {% if conductor.is_active %}
+                    <form method="post" action="{% url 'management:conductor-status' conductor.pk %}" data-confirm="Suspend {{ conductor.username }}? The account will no longer be able to sign in.">{% csrf_token %}<input type="hidden" name="action" value="deactivate"><button class="btn btn-danger btn-sm" type="submit">Suspend</button></form>
+                  {% else %}
+                    <form method="post" action="{% url 'management:conductor-status' conductor.pk %}" data-confirm="Activate {{ conductor.username }}?">{% csrf_token %}<input type="hidden" name="action" value="activate"><button class="btn btn-secondary btn-sm" type="submit">Activate</button></form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endwith %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="surface empty-state">
+      <h2>{% if search or status_filter or assignment_filter %}No matching conductors{% else %}No conductors yet{% endif %}</h2>
+      {% if search or status_filter or assignment_filter %}
+        <p>Try clearing the filters or changing the search.</p>
+        <a class="btn btn-secondary" href="{% url 'management:conductor-list' %}">Clear filters</a>
+      {% else %}
+        <p>Add the first crew account and assign a matatu.</p>
+        <a class="btn btn-primary" href="{% url 'management:conductor-create' %}">Add conductor</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

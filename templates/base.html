@@ -15,7 +15,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Work+Sans:wght@400;500;600;700&display=swap"> <!-- taste-skill-ignore: JetBrains Mono is reserved for numeric and route data -->
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=20261129c">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261129ai">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=20261129aj">
+  <link rel="stylesheet" href="{% static 'css/conductor-management.css' %}?v=20261209a">
   {% block extra_head %}{% endblock %}
 </head>
 <body{% if user.is_authenticated %} class="app-user{% if user.role == 'PASSANGER' %} narrow-shell{% endif %}{% if user.role == 'CONDUCTOR' %} app-conductor{% endif %}"{% endif %}>
@@ -36,6 +37,7 @@
           <a href="{% url 'management:dashboard' %}"{% if request.resolver_match.namespace == 'management' and request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>Overview</a>
           <a href="{% url 'explore:live-map' %}"{% if request.resolver_match.namespace == 'explore' and request.resolver_match.url_name == 'live-map' %} aria-current="page"{% endif %}>Live map</a>
           <a href="{% url 'management:matatu-list' %}"{% if request.resolver_match.url_name|slice:":6" == 'matatu' %} aria-current="page"{% endif %}>Matatus</a>
+          <a href="{% url 'management:conductor-list' %}"{% if request.resolver_match.url_name|slice:":9" == 'conductor' %} aria-current="page"{% endif %}>Conductors</a>
           <a href="{% url 'management:route-list' %}"{% if request.resolver_match.url_name|slice:":5" == 'route' or request.resolver_match.url_name|slice:":5" == 'stage' %} aria-current="page"{% endif %}>Routes</a>
           <a href="{% url 'management:trip-list' %}"{% if request.resolver_match.url_name|slice:":4" == 'trip' %} aria-current="page"{% endif %}>Trips</a>
           <a href="{% url 'management:system-config' %}"{% if request.resolver_match.url_name|slice:":13" == 'system-config' %} aria-current="page"{% endif %}>Settings</a>
@@ -93,7 +95,7 @@
       <span>Scan</span>
     </a>
     <a href="{% url 'notifications:list' %}"{% if request.resolver_match.namespace == 'notifications' %} aria-current="page"{% endif %}>
-      <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+      <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
       <span>Alerts</span>
     </a>
     <a href="{% url 'accounts:profile' %}"{% if request.resolver_match.namespace == 'accounts' %} aria-current="page"{% endif %}>

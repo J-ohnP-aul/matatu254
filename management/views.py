@@ -3,8 +3,8 @@ from decimal import Decimal, InvalidOperation
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
-from django.db import IntegrityError, transaction
-from django.db.models import Count
+from django.db import IntegrityError, transaction, models
+from django.db.models import Count, Q
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -14,6 +14,8 @@ from trips.models import ActiveTrip
 from journeys.models import JourneySession
 from notifications.models import Notification
 from core.models import SystemConfig
+from accounts.models import User
+from .forms import ConductorForm
 
 
 def is_admin(user):
@@ -26,6 +28,11 @@ def dashboard(request):
     """Admin dashboard overview"""
     stats = {
         'total_matatus': Matatu.objects.count(),
+        'total_conductors': User.objects.filter(role=User.CONDUCTOR).count(),
+        'active_conductors': User.objects.filter(role=User.CONDUCTOR, is_active=True).count(),
+        'assigned_conductors': User.objects.filter(role=User.CONDUCTOR).filter(
+            Q(matatu__isnull=False) | Q(matatus__isnull=False)
+        ).distinct().count(),
         'active_trips': ActiveTrip.objects.filter(status=ActiveTrip.Status.ACTIVE).count(),
         'total_routes': Route.objects.count(),
         'total_stages': Stage.objects.count(),
@@ -76,7 +83,6 @@ def matatu_create(request):
             messages.success(request, f"Matatu {registration} created with QR code")
             return redirect('management:matatu-list')
     
-    from accounts.models import User
     conductors = User.objects.filter(role=User.CONDUCTOR)
     return render(request, "management/matatu_form.html", {
         'conductors': conductors,
@@ -97,7 +103,6 @@ def matatu_edit(request, pk):
         messages.success(request, "Matatu updated")
         return redirect('management:matatu-list')
     
-    from accounts.models import User
     conductors = User.objects.filter(role=User.CONDUCTOR)
     return render(request, "management/matatu_form.html", {
         'matatu': matatu,
@@ -403,5 +408,176 @@ def system_config_edit(request, pk):
         return redirect('management:system-config')
     return render(request, "management/system_config_form.html", {'config': config})
 
-# Need to import models for stage_create
-from django.db import models
+
+# ===== CONDUCTOR MANAGEMENT =====
+
+
+def _conductor_matatu(conductor):
+    if conductor.matatu_id:
+        return conductor.matatu
+    return Matatu.objects.filter(owner=conductor).first()
+
+
+def _apply_conductor_assignment(conductor, matatu):
+    """Keep direct crew assignment and legacy Matatu.owner assignment consistent."""
+    old_direct = conductor.matatu
+    old_owner_matatu = Matatu.objects.filter(owner=conductor).first()
+
+    if old_direct and old_direct != matatu:
+        if old_direct.owner_id == conductor.pk:
+            old_direct.owner = None
+            old_direct.save(update_fields=['owner'])
+    if old_owner_matatu and old_owner_matatu != matatu:
+        if old_owner_matatu.owner_id == conductor.pk:
+            old_owner_matatu.owner = None
+            old_owner_matatu.save(update_fields=['owner'])
+
+    conductor.matatu = matatu
+    conductor.save(update_fields=['matatu'])
+
+    if matatu:
+        if matatu.owner_id in (None, conductor.pk):
+            matatu.owner = conductor
+            matatu.save(update_fields=['owner'])
+    elif old_owner_matatu and old_owner_matatu.owner_id == conductor.pk:
+        old_owner_matatu.owner = None
+        old_owner_matatu.save(update_fields=['owner'])
+
+
+@login_required
+@user_passes_test(is_admin)
+def conductor_list(request):
+    search = request.GET.get('q', '').strip()
+    status_filter = request.GET.get('status', '').strip().lower()
+    assignment_filter = request.GET.get('assignment', '').strip().lower()
+
+    conductors = User.objects.filter(role=User.CONDUCTOR).select_related('matatu').order_by('username')
+
+    if search:
+        search_filter = (
+            Q(username__icontains=search)
+            | Q(first_name__icontains=search)
+            | Q(last_name__icontains=search)
+            | Q(phone_number__icontains=search)
+            | Q(email__icontains=search)
+        )
+        if search.isdigit():
+            search_filter |= Q(pk=int(search))
+        elif search.upper().startswith('CND-'):
+            code_suffix = search.upper().replace('CND-', '', 1)
+            if code_suffix.isdigit():
+                search_filter |= Q(pk=int(code_suffix))
+        conductors = conductors.filter(search_filter)
+
+    if status_filter == 'active':
+        conductors = conductors.filter(is_active=True)
+    elif status_filter == 'inactive':
+        conductors = conductors.filter(is_active=False)
+
+    conductor_rows = []
+    owner_matatus = {
+        matatu.owner_id: matatu
+        for matatu in Matatu.objects.filter(owner__role=User.CONDUCTOR).select_related('owner')
+    }
+    for conductor in conductors:
+        matatu = conductor.matatu or owner_matatus.get(conductor.pk)
+        conductor_code = f"CND-{conductor.pk:04d}"
+
+        if assignment_filter == 'assigned' and matatu is None:
+            continue
+        if assignment_filter == 'unassigned' and matatu is not None:
+            continue
+        if search and search.upper().startswith('CND-'):
+            if search.upper() != conductor_code:
+                continue
+
+        conductor_rows.append({
+            'user': conductor,
+            'matatu': matatu,
+            'code': conductor_code,
+        })
+
+    context = {
+        'conductors': conductor_rows,
+        'search': search,
+        'status_filter': status_filter,
+        'assignment_filter': assignment_filter,
+        'active_count': User.objects.filter(role=User.CONDUCTOR, is_active=True).count(),
+        'inactive_count': User.objects.filter(role=User.CONDUCTOR, is_active=False).count(),
+        'assigned_count': User.objects.filter(role=User.CONDUCTOR).filter(
+            Q(matatu__isnull=False) | Q(matatus__isnull=False)
+        ).distinct().count(),
+        'total_count': len(conductor_rows),
+    }
+    return render(request, "management/conductor_list.html", context)
+
+
+@login_required
+@user_passes_test(is_admin)
+def conductor_create(request):
+    if request.method == 'POST':
+        form = ConductorForm(request.POST)
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    conductor = form.save()
+                    _apply_conductor_assignment(conductor, form.cleaned_data.get('matatu'))
+            except IntegrityError:
+                messages.error(request, "Could not create the conductor because one of the account values is already in use.")
+            else:
+                messages.success(request, f"Conductor {conductor.username} created.")
+                return redirect('management:conductor-list')
+    else:
+        form = ConductorForm()
+
+    return render(request, "management/conductor_form.html", {
+        'form': form,
+        'action': 'Create',
+    })
+
+
+@login_required
+@user_passes_test(is_admin)
+def conductor_edit(request, pk):
+    conductor = get_object_or_404(User, pk=pk, role=User.CONDUCTOR)
+    if request.method == 'POST':
+        form = ConductorForm(request.POST, instance=conductor)
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    conductor = form.save()
+                    _apply_conductor_assignment(conductor, form.cleaned_data.get('matatu'))
+            except IntegrityError:
+                messages.error(request, "Could not save the conductor because one of the account values is already in use.")
+            else:
+                messages.success(request, f"Conductor {conductor.username} updated.")
+                return redirect('management:conductor-list')
+    else:
+        form = ConductorForm(instance=conductor)
+
+    return render(request, "management/conductor_form.html", {
+        'form': form,
+        'conductor': conductor,
+        'action': 'Edit',
+    })
+
+
+@login_required
+@user_passes_test(is_admin)
+@require_POST
+def conductor_status(request, pk):
+    conductor = get_object_or_404(User, pk=pk, role=User.CONDUCTOR)
+    action = request.POST.get('action')
+
+    if action == 'activate':
+        conductor.is_active = True
+        conductor.save(update_fields=['is_active'])
+        messages.success(request, f"Conductor {conductor.username} is now active.")
+    elif action == 'deactivate':
+        conductor.is_active = False
+        conductor.save(update_fields=['is_active'])
+        messages.success(request, f"Conductor {conductor.username} is now inactive.")
+    else:
+        messages.error(request, "Unknown conductor status action.")
+
+    return redirect('management:conductor-list')

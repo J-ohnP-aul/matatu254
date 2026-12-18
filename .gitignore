@@ -94,3 +94,14 @@ tmp/
 .taste-skill/
 .agent/
 .agents/
+
+# Local AI agent / design-tooling artifacts (not part of the app)
+/.junie/
+/.codex/
+/.archify/
+/.claude/
+/.impeccable/
+/.superpowers/
+/agent/
+/skills-lock.json
+/google-maps-scenario.json

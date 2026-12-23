@@ -1,53 +1,139 @@
-{% extends 'base.html' %}
-{% load static %}
-{% block title %}Scan a matatu · Matatu254{% endblock %}
-{% block app_title %}Scan a matatu{% endblock %}
-{% block app_back %}<a class="header-back" href="{% url 'core:dashboard' %}" data-nav-direction="back" aria-label="Back to home">←</a>{% endblock %}
-{% block content %}
+{% extends 'base.html' %} {% load static %} {% block title %}Scan a matatu ·
+Matatu254{% endblock %} {% block app_title %}Scan a matatu{% endblock %} {%
+block app_back %}<a
+  class="header-back"
+  href="{% url 'core:dashboard' %}"
+  data-nav-direction="back"
+  aria-label="Back to home"
+  >←</a
+>{% endblock %} {% block content %}
 <section class="page-shell scan-screen">
-  <header class="page-heading"><div><h1>Scan your matatu</h1><p>Scan the QR code inside the vehicle to see its active route.</p></div></header>
+  <header class="page-heading">
+    <div>
+      <h1>Scan your matatu</h1>
+      <p>Scan the QR code inside the vehicle to see its active route.</p>
+    </div>
+  </header>
   {% if active_journey %}
-    <section class="destination-alert active-journey-note" role="status">
-      <span class="alert-flag">Active trip detected</span>
-      <span class="alert-route">You're tracking <strong>{{ active_journey.trip.route.name }}</strong> — getting off at {{ active_journey.destination_stage.name }}. Scanning another matatu will close it and start the new one.</span>
-      <span class="note-actions">
-        <a class="btn btn-secondary btn-sm" href="{% url 'journeys:journey-detail' active_journey.pk %}">Open journey</a>
-        <a class="btn btn-danger btn-sm" href="{% url 'journeys:end-journey' active_journey.pk %}">End it</a>
-      </span>
-    </section>
+  <section class="destination-alert active-journey-note" role="status">
+    <span class="alert-flag">Active trip detected</span>
+    <span class="alert-route"
+      >You're tracking <strong>{{ active_journey.trip.route.name }}</strong> —
+      getting off at {{ active_journey.destination_stage.name }}. Scanning
+      another matatu will close it and start the new one.</span
+    >
+    <span class="note-actions">
+      <a
+        class="btn btn-secondary btn-sm"
+        href="{% url 'journeys:journey-detail' active_journey.pk %}"
+        >Open journey</a
+      >
+      <a
+        class="btn btn-danger btn-sm"
+        href="{% url 'journeys:end-journey' active_journey.pk %}"
+        >End it</a
+      >
+    </span>
+  </section>
   {% endif %}
   <div class="scan-layout">
-    <section class="surface surface-pad scan-panel" aria-label="QR code scanner">
+    <section
+      class="surface surface-pad scan-panel"
+      aria-label="QR code scanner"
+    >
       <div class="scanner-frame">
-        <video id="scanner" class="scanner-video" playsinline muted hidden aria-label="Camera view for scanning the matatu QR code"></video>
+        <video
+          id="scanner"
+          class="scanner-video"
+          playsinline
+          muted
+          hidden
+          aria-label="Camera view for scanning the matatu QR code"
+        ></video>
         <div class="scan-viewfinder" aria-hidden="true">
           <p class="scan-reticle">Align reticle</p>
         </div>
       </div>
-      <p id="scan-status" class="scan-status" role="status" aria-live="polite">Camera access is used only to read the vehicle QR code.</p>
-      <button id="start-scan" type="button" class="btn btn-primary" data-vibrate>Open camera</button>
-      <form id="scan-form" method="post" action="{% url 'journeys:scan-result' %}" hidden>
-        {% csrf_token %}<input type="hidden" name="code_value" id="code-value">
+      <p id="scan-status" class="scan-status" role="status" aria-live="polite">
+        Camera access is used only to read the vehicle QR code.
+      </p>
+      <button
+        id="start-scan"
+        type="button"
+        class="btn btn-primary"
+        data-vibrate
+      >
+        Open camera
+      </button>
+      <form
+        id="scan-form"
+        method="post"
+        action="{% url 'journeys:scan-result' %}"
+        hidden
+      >
+        {% csrf_token %}<input
+          type="hidden"
+          name="code_value"
+          id="code-value"
+        />
       </form>
     </section>
-    <section id="manual-entry" class="surface manual-entry" aria-labelledby="manual-entry-title">
+    <section
+      id="manual-entry"
+      class="surface manual-entry"
+      aria-labelledby="manual-entry-title"
+    >
       <h2 id="manual-entry-title">Enter the code instead</h2>
-      <p>Choose an available code or type the code printed below the QR plate inside the matatu.</p>
+      <p>
+        Choose an available code or type the code printed below the QR plate
+        inside the matatu.
+      </p>
       <label class="scan-manual-label" for="manual-code">Matatu code</label>
-      <input type="text" id="manual-code" class="field-input" list="active-matatu-codes" placeholder="MAT-0001" autocomplete="off" autocapitalize="characters">
+      <input
+        type="text"
+        id="manual-code"
+        class="field-input"
+        list="active-matatu-codes"
+        placeholder="MAT-0001"
+        autocomplete="off"
+        autocapitalize="characters"
+      />
       <datalist id="active-matatu-codes">
         {% for qr in active_matatu_codes %}
-          <option value="{{ qr.code_value }}" label="{{ qr.matatu.registration_number }}"></option>
+        <option
+          value="{{ qr.code_value }}"
+          label="{{ qr.matatu.registration_number }}"
+        ></option>
         {% endfor %}
       </datalist>
-      <button id="submit-manual" type="button" class="btn btn-primary">Continue with code</button>
+      <button id="submit-manual" type="button" class="btn btn-primary">
+        Continue with code
+      </button>
     </section>
     <section class="surface scan-help" aria-labelledby="scan-help-title">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.6.5 1 1.2 1 2v.5h6v-.5c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M9 18h6M10 21h4" />
+        <path
+          d="M12 3a6 6 0 0 0-4 10.5c.6.5 1 1.2 1 2v.5h6v-.5c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"
+        />
+      </svg>
       <h2 id="scan-help-title">Where to find the code?</h2>
-      <p>Look for the Matatu254 QR plate inside the matatu — usually on the partition behind the driver or on the seat headrests. Ask the crew if it is not visible.</p>
+      <p>
+        Look for the Matatu254 QR plate inside the matatu — usually on the
+        partition behind the driver or on the seat headrests. Ask the crew if it
+        is not visible.
+      </p>
     </section>
   </div>
 </section>
+{% endblock %} {% block scripts %}
+<script defer src="{% static 'js/journey-scan.js' %}?v=20261121f"></script>
 {% endblock %}
-{% block scripts %}<script defer src="{% static 'js/journey-scan.js' %}?v=20261121f"></script>{% endblock %}

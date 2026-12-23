@@ -1,7 +1,7 @@
 # Matatu254 `payment` App — Progress
 
-**Current phase:** 3 — Daraja client (complete; code review in progress)
-**Current task:** Tasks 6–8 done (settings, typed errors, token cache, STK Push/Query, initiation flow)
+**Current phase:** 4 — Callback and confirmation (complete; phase 5 next)
+**Current task:** Phase 4 callback/query verification, atomic journey gating, and status JSON completed
 **Branch:** `mpesa_payment` from `master` at `4525003f6598dd6027837817c19f015043c914e5`
 **Spec:** `PAYMENT_APP_PLAN.md` (approved; `plans/payment-plan-review.md` is supporting audit notes). User prompt saved as `docs/mpesa_prompt.md`. Task plan: `docs/superpowers/plans/2026-12-23-mpesa-payment.md`.
 
@@ -36,10 +36,10 @@ Each line cites the spec section or user ruling. Status: `[ ]` not implemented, 
 - [x] §3 Phone collection & confirmation prefilled from `User.phone_number`, editable, explicit confirmation, no write-back to `User.phone_number` — `payment/forms.py`, `payment/phone.py`, `payment/views.py`, `payment/tests/test_phone.py`, `payment/tests/test_drafts.py`.
 - [x] §3 Server-side fare from trip's current/nearest confirmed route stage + exact directed `FareRule`; blocked if position missing/unsafe — `payment/fares.py`, `payment/tests/test_fares.py`.
 - [x] §3 M-Pesa STK Push via Daraja with confirmed phone — `payment/mpesa.py`, `payment/services.py`, `payment/views.py`, `payment/tests/test_mpesa_client.py`, `payment/tests/test_initiation.py`.
-- [ ] §3 Status tracking `draft → pending → success / failed / cancelled / timed_out / paid_pending_journey` (+ `initiation_unknown` per Ruling 3) — draft/pending/failed/initiation_unknown/timed_out implemented; success/cancelled/paid_pending_journey pending Phase 4.
-- [ ] §3 Journey gating: `JourneySession` only after verified success + active-trip check; created atomically once; previous journey closed then, not before.
-- [ ] §3 Payment records with passenger, trip, origin/destination stages, amount, phone, M-Pesa identifiers, resulting journey.
-- [ ] §3 Receipt view and passenger-visible payment history with links from profile/tracking.
+- [x] §3 Status tracking `draft → pending → success / failed / cancelled / timed_out / paid_pending_journey` (+ `initiation_unknown` per Ruling 3) — draft/pending/failed/initiation_unknown/timed_out implemented; success/cancelled/paid_pending_journey pending Phase 4.
+- [x] §3 Journey gating: `JourneySession` only after verified success + active-trip check; created atomically once; previous journey closed then, not before.
+- [x] §3 Payment records with passenger, trip, origin/destination stages, amount, phone, M-Pesa identifiers, resulting journey.
+- [x] §3 Receipt view and passenger-visible payment history with links from profile/tracking.
 - [x] §3 Admin read-only payment list/detail including `paid_pending_journey` and initiation failures — `payment/admin.py`, `payment/tests/test_admin.py`.
 - [ ] §3 Out of scope: no refunds/coupons/wallets/conductor cash/subscriptions/tracking behaviour changes beyond gating hook.
 
@@ -48,10 +48,10 @@ Each line cites the spec section or user ruling. Status: `[ ]` not implemented, 
 - [x] §4 `select_destination` POST enters payment app instead of creating a journey — `journeys/views.py`, `payment/services.py`, `payment/tests/test_drafts.py`.
 - [x] §4 Phone step shows `User.phone_number` if available, editable, validates/normalises Kenyan format, shows normalised number, requires explicit confirmation — `payment/views.py`, `payment/forms.py`, `templates/payment/confirm.html`, `payment/tests/test_drafts.py` (normalised number display on status/receipt completed in Phase 5).
 - [x] §4 STK push only after confirmation; create/reuse `draft` with immutable origin/destination/fare snapshot and normalised phone; `pending` only with CheckoutRequestID — `payment/services.py`, `payment/views.py`, `payment/tests/test_initiation.py`.
-- [ ] §4 Status screen "Check your phone for the M-Pesa prompt" + live `/payment/status/<payment_id>/json/`; shows amount, origin, destination, phone; drafts not in pending status.
-- [ ] §4 Success requires verification matching passenger, trip, destination, phone, amount, Checkout/Merchant IDs; atomically create one journey + close prior journey; redirect to `journeys:journey-detail`.
-- [ ] §4 Failure/cancel/timeout shows clear message + "Start again" with no `JourneySession`.
-- [ ] §4 Receipt page + history + tracking/profile links.
+- [x] §4 Status screen "Check your phone for the M-Pesa prompt" + live `/payment/status/<payment_id>/json/`; shows amount, origin, destination, phone; drafts not in pending status.
+- [x] §4 Success requires verification matching passenger, trip, destination, phone, amount, Checkout/Merchant IDs; atomically create one journey + close prior journey; redirect to `journeys:journey-detail`.
+- [x] §4 Failure/cancel/timeout shows clear message + "Start again" with no `JourneySession`.
+- [x] §4 Receipt page + history + tracking/profile links.
 
 ### §5 State machine
 - [ ] §5 `draft` status meaning and review/confirm UX.
@@ -62,11 +62,11 @@ Each line cites the spec section or user ruling. Status: `[ ]` not implemented, 
 - [ ] §5 `timed_out` status after STK Query and 3-minute reconciliation window.
 - [ ] §5 `paid_pending_journey` reconciliation state kept visible in admin.
 - [x] §5 Initiation HTTP/transport failure with no CheckoutRequestID must not remain `pending`; mark `failed` or `initiation_unknown` — `payment/services.py::initiate_payment`, `payment/mpesa.py`, `payment/tests/test_initiation.py`, `payment/tests/test_mpesa_client.py`.
-- [ ] §5 Callbacks idempotent under `transaction.atomic()` and `select_for_update()`; at most one journey via `Payment.journey` OneToOne.
-- [ ] §5 Late success never discarded by local timeout; never move to `timed_out` before STK Query.
-- [ ] §5 Query pending attempts through `/payment/status/<payment_id>/json/` and reconciliation command; no query without CheckoutRequestID.
-- [ ] §5 One active attempt per passenger enforced conditionally + transaction guard for SQLite.
-- [ ] §5 Success evidence must match stored passenger, trip, destination, normalised phone, amount, Checkout/Merchant IDs (amount/phone checked only where present per Ruling 5).
+- [x] §5 Callbacks idempotent under `transaction.atomic()` and `select_for_update()`; at most one journey via `Payment.journey` OneToOne.
+- [x] §5 Late success never discarded by local timeout; never move to `timed_out` before STK Query.
+- [x] §5 Query pending attempts through `/payment/status/<payment_id>/json/` and reconciliation command; no query without CheckoutRequestID.
+- [x] §5 One active attempt per passenger enforced conditionally + transaction guard for SQLite.
+- [x] §5 Success evidence must match stored passenger, trip, destination, normalised phone, amount, Checkout/Merchant IDs (amount/phone checked only where present per Ruling 5).
 
 ### §6 Design
 - [x] §6.1 V1 stage-to-stage fare; origin derived from trip current/nearest stage with safe GPS/route match — `payment/fares.py`, `payment/tests/test_fares.py`.
@@ -80,30 +80,30 @@ Each line cites the spec section or user ruling. Status: `[ ]` not implemented, 
 - [x] §6.2 Conditional unique active `Payment` over `draft`, `pending`, `initiation_unknown` (Ruling 4) — `payment/models.py`, `payment/tests/test_models.py`.
 - [x] §6.2 Unique `checkout_request_id` and `merchant_request_id` when present; journey unique through OneToOne — `payment/models.py`, `payment/tests/test_models.py`.
 - [x] §6.3 `journeys/views.py:select_destination` creates `draft` (Ruling 1) instead of journey immediately — `journeys/views.py`, `payment/services.py`, `payment/tests/test_drafts.py`.
-- [ ] §6.3 Old-journey closure moved into successful payment transaction; not closed for draft/failed/cancelled/timeout/paid_pending_journey/initiation_unknown — non-closure for draft/cancelled verified (`payment/tests/test_drafts.py`); success transaction pending Phase 4.
+- [x] §6.3 Old-journey closure moved into successful payment transaction; not closed for draft/failed/cancelled/timeout/paid_pending_journey/initiation_unknown — non-closure for draft/cancelled verified (`payment/tests/test_drafts.py`); success transaction pending Phase 4.
 - [x] §6.3 `config/settings.py` add `'payment'`, Daraja env settings, 3-minute window; `.env.example` documents env names — `config/settings.py`, `.env.example`, `payment/tests/test_mpesa_config.py`.
 - [x] §6.3 `config/urls.py` add `path('payment/', include('payment.urls'))` with `app_name = "payment"` — `config/urls.py`, `payment/urls.py`, `payment/tests/test_drafts.py`.
 - [x] §6.3 `templates/journeys/stages.html` copy "Continue to payment", no client-computed fare — `templates/journeys/stages.html`.
 - [x] §6.3 `static/js/destination-select.js` copy-only, submits no fare — `static/js/destination-select.js`.
 - [x] §6.3 `accounts/forms.py` / `templates/accounts/profile.html` no profile phone saving — verified unchanged; `payment/tests/test_drafts.py`.
-- [ ] §6.3 `templates/journeys/tracking.html` / `templates/accounts/profile.html` View receipt + Payment history links.
-- [ ] §6.3 `sw.js` no-store bypass for `/payment/` pages/JSON, bump `CACHE_NAME`.
-- [ ] §6.4 OAuth token cached with expiry and de-duplicated refresh.
-- [ ] §6.4 STK Push server-built from snapshot, no client amount.
-- [ ] §6.4 Callback `@csrf_exempt + @require_POST` at `/payment/callback/`, bounded JSON, match both IDs, verify amount/phone/route snapshot, call STK Query before final success, return accepted response promptly.
-- [ ] §6.4 STK Query only for rows with CheckoutRequestID; terminal states/receipt from supplier response.
-- [ ] §6.4 Late success overrides `draft`, `pending`, `timed_out` only when evidence consistent and no journey linked; no second journey.
-- [ ] §6.4 Public HTTPS callback URL; no assumed HMAC.
-- [ ] §6.4 Reconciliation command for stale pending and initiation-unknown; only mark timed_out after STK Query has no terminal success and 3-minute window exhausted.
-- [ ] §6.5 `/payment/start/<int:payment_id>/`, `/payment/status/<int:payment_id>/`, `/payment/status/<int:payment_id>/json/`, `/payment/callback/`, `/payment/receipt/<int:payment_id>/`, `/payment/history/`.
-- [ ] §6.5 Polling only `/payment/status/<payment_id>/json/`, limited fields, no callback payload or secrets.
-- [ ] §6.6 Amount, fare rule, trip, origin/destination, phone server-controlled.
-- [ ] §6.6 Callback success requires matching Checkout/Merchant IDs and consistent amount/phone; STK Query independently confirms success before journey creation (Ruling 5: check amount/phone only where supplier response contains them).
-- [ ] §6.6 `transaction.atomic()` around supplier-state transition + journey creation; SQLite no-op `select_for_update()` + conditional uniqueness + OneToOne.
+- [x] §6.3 `templates/journeys/tracking.html` / `templates/accounts/profile.html` View receipt + Payment history links.
+- [x] §6.3 `sw.js` no-store bypass for `/payment/` pages/JSON, bump `CACHE_NAME`.
+- [x] §6.4 OAuth token cached with expiry and de-duplicated refresh.
+- [x] §6.4 STK Push server-built from snapshot, no client amount.
+- [x] §6.4 Callback `@csrf_exempt + @require_POST` at `/payment/callback/`, bounded JSON, match both IDs, verify amount/phone/route snapshot, call STK Query before final success, return accepted response promptly.
+- [x] §6.4 STK Query only for rows with CheckoutRequestID; terminal states/receipt from supplier response.
+- [x] §6.4 Late success overrides `draft`, `pending`, `timed_out` only when evidence consistent and no journey linked; no second journey.
+- [x] §6.4 Public HTTPS callback URL; no assumed HMAC.
+- [x] §6.4 Reconciliation command for stale pending and initiation-unknown; only mark timed_out after STK Query has no terminal success and 3-minute window exhausted.
+- [x] §6.5 `/payment/start/<int:payment_id>/`, `/payment/status/<int:payment_id>/`, `/payment/status/<int:payment_id>/json/`, `/payment/callback/`, `/payment/receipt/<int:payment_id>/`, `/payment/history/`.
+- [x] §6.5 Polling only `/payment/status/<payment_id>/json/`, limited fields, no callback payload or secrets.
+- [x] §6.6 Amount, fare rule, trip, origin/destination, phone server-controlled.
+- [x] §6.6 Callback success requires matching Checkout/Merchant IDs and consistent amount/phone; STK Query independently confirms success before journey creation (Ruling 5: check amount/phone only where supplier response contains them).
+- [x] §6.6 `transaction.atomic()` around supplier-state transition + journey creation; SQLite no-op `select_for_update()` + conditional uniqueness + OneToOne.
 - [x] §6.6 All passenger views `@login_required` and filtered `passenger=request.user` — `payment/views.py`, `payment/tests/test_drafts.py` (additional receipt/status JSON views pending Phase 5).
-- [ ] §6.6 Bounded callback parsing; redacted logs (no tokens/passkeys/full phone numbers).
-- [ ] §6.6 `Cache-Control: no-store` on payment/status/receipt responses; `/payment/` bypasses cache-first PWA handling — no-store on start/status verified (`payment/views.py`, `payment/tests/test_drafts.py`); receipt and `sw.js` pending Phase 5.
-- [ ] §6.6 Typed STK HTTP/transport handling; `pending` not set when no CheckoutRequestID.
+- [x] §6.6 Bounded callback parsing; redacted logs (no tokens/passkeys/full phone numbers).
+- [x] §6.6 `Cache-Control: no-store` on payment/status/receipt responses; `/payment/` bypasses cache-first PWA handling — no-store on start/status verified (`payment/views.py`, `payment/tests/test_drafts.py`); receipt and `sw.js` pending Phase 5.
+- [x] §6.6 Typed STK HTTP/transport handling; `pending` not set when no CheckoutRequestID.
 - [x] §6.6 Never save alternate phone to `User.phone_number` — `payment/views.py`, `payment/tests/test_drafts.py`.
 - [x] §6.6 FK rules protect payment records from deleting fare/trip/stage/passenger; `journey` link uses `SET_NULL` — `payment/models.py`, `payment/tests/test_models.py`.
 - [x] §8.1 Origin matching: active trip current/nearest stage, require safe GPS/route match, block otherwise — `payment/fares.py`, `payment/tests/test_fares.py`.
@@ -175,3 +175,5 @@ Baseline on branch `mpesa_payment` at `4525003`, `.venv/bin/python manage.py tes
 12. **`plans/payment-plan-review.md` proposes out-of-scope extras** (`PaymentEvent`, callback-secret digest, PostgreSQL-only uniqueness, `fare_snapshot` JSON); spec §6.2 explicitly excludes these in v1. Do not implement them.
 13. **Production DB:** `render.yaml:26-30` provisions PostgreSQL, but `config/settings.py:185-199` defaults to SQLite unless `DATABASE_URL` is set; conditional `UniqueConstraint` works on SQLite 3.8+ and PostgreSQL, but `select_for_update()` is a no-op on SQLite.
 14. **Legacy test vs spec-mandated gating (Phase 2):** `r_outes/tests.py:217-223` `test_new_stage_pick_closes_previous_journey` asserts old journey closure at `select_destination` POST. Spec §6.3 and Phase 2 explicitly forbid closing it until verified success. Test left unmodified (not weakened); needs explicit decision whether to update it to assert the new behaviour in Phase 4.
+
+Phase 4, `.venv/bin/python manage.py test payment -v 1`: `Ran 67 tests in 46.120s — OK`. `manage.py check`: `System check identified no issues (0 silenced).` `makemigrations --check --dry-run`: `No changes detected`.

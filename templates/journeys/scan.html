@@ -32,9 +32,14 @@
     </section>
     <section id="manual-entry" class="surface manual-entry" aria-labelledby="manual-entry-title">
       <h2 id="manual-entry-title">Enter the code instead</h2>
-      <p>Type the code printed below the QR plate inside the matatu.</p>
+      <p>Choose an available code or type the code printed below the QR plate inside the matatu.</p>
       <label class="scan-manual-label" for="manual-code">Matatu code</label>
-      <input type="text" id="manual-code" class="field-input" placeholder="MAT-0001" autocomplete="off" autocapitalize="characters">
+      <input type="text" id="manual-code" class="field-input" list="active-matatu-codes" placeholder="MAT-0001" autocomplete="off" autocapitalize="characters">
+      <datalist id="active-matatu-codes">
+        {% for qr in active_matatu_codes %}
+          <option value="{{ qr.code_value }}" label="{{ qr.matatu.registration_number }}"></option>
+        {% endfor %}
+      </datalist>
       <button id="submit-manual" type="button" class="btn btn-primary">Continue with code</button>
     </section>
     <section class="surface scan-help" aria-labelledby="scan-help-title">

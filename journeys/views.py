@@ -29,7 +29,17 @@ def scan_qr(request):
     closes the old journey (see select_destination).
     """
     active_journey = get_active_journey(request.user)
-    return render(request, "journeys/scan.html", {"active_journey": active_journey})
+    active_matatu_ids = ActiveTrip.objects.filter(
+        status=ActiveTrip.Status.ACTIVE,
+    ).values_list("matatu_id", flat=True)
+    active_matatu_codes = QRCode.objects.filter(
+        status=QRCode.Status.ACTIVE,
+        matatu_id__in=active_matatu_ids,
+    ).select_related("matatu").order_by("matatu__registration_number")
+    return render(request, "journeys/scan.html", {
+        "active_journey": active_journey,
+        "active_matatu_codes": active_matatu_codes,
+    })
 
 
 @login_required(login_url="accounts:register")

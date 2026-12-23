@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Payment receipt · Matatu254{% endblock %}
+{% block app_title %}Payment receipt{% endblock %}
+{% block content %}
+<section class="page-shell">
+  <header class="page-heading"><div><h1>Payment receipt</h1><p>{{ payment.get_status_display }}</p></div></header>
+  <div class="surface surface-pad">
+    <p><strong>From:</strong> {{ payment.origin_stage.name }}</p>
+    <p><strong>To:</strong> {{ payment.destination_stage.name }}</p>
+    <p><strong>Amount:</strong> KES {{ payment.amount }}</p>
+    <p><strong>Phone:</strong> {{ payment.phone_number|default:'Not recorded' }}</p>
+    {% if payment.mpesa_receipt_number %}<p><strong>M-Pesa receipt:</strong> {{ payment.mpesa_receipt_number }}</p>{% endif %}
+    <p><strong>Payment number:</strong> #{{ payment.pk }}</p>
+    {% if payment.journey %}<a class="btn btn-primary" href="{% url 'journeys:journey-detail' payment.journey_id %}">View journey</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,16 +1,23 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Payment status · Matatu254{% endblock %}
 {% block app_title %}Payment status{% endblock %}
 {% block content %}
-<section class="page-shell">
-  <header class="page-heading"><div><h1>Payment status</h1><p>{{ payment.get_status_display }}</p></div></header>
+<section class="page-shell" data-payment-status-url="{% url 'payment:payment-status-json' payment.id %}">
+  <header class="page-heading"><div><h1>Payment status</h1><p data-payment-status-label>{{ payment.get_status_display }}</p></div></header>
   <div class="surface surface-pad">
+    {% if payment.status == 'pending' %}<p><strong>Check your phone for the M-Pesa prompt</strong></p>{% endif %}
     <p><strong>From:</strong> {{ payment.origin_stage.name }}</p>
     <p><strong>To:</strong> {{ payment.destination_stage.name }}</p>
     <p><strong>Amount:</strong> KES {{ payment.amount }}</p>
     {% if payment.phone_number %}<p><strong>Phone:</strong> {{ payment.phone_number }}</p>{% endif %}
     {% if payment.result_desc %}<p>{{ payment.result_desc }}</p>{% endif %}
-    <a class="btn btn-secondary" href="{% url 'journeys:trip-stages' payment.trip_id %}">Choose another destination</a>
+    <div class="btn-row">
+      {% if payment.status == 'success' or payment.status == 'paid_pending_journey' %}<a class="btn btn-primary" href="{% url 'payment:payment-receipt' payment.id %}">View receipt</a>{% endif %}
+      <a class="btn btn-secondary" href="{% url 'payment:payment-history' %}">Payment history</a>
+      <a class="btn btn-secondary" href="{% url 'journeys:trip-stages' payment.trip_id %}">Choose another destination</a>
+    </div>
   </div>
 </section>
+<script defer src="{% static 'js/payment-status.js' %}?v=20261223"></script>
 {% endblock %}

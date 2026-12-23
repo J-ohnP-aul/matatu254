@@ -49,6 +49,28 @@ def payment_status(request, payment_id):
     return _no_store(render(request, "payment/status.html", {"payment": payment}))
 
 
+@login_required
+def payment_receipt(request, payment_id):
+    payment = get_object_or_404(
+        Payment,
+        pk=payment_id,
+        passenger=request.user,
+        status__in=(
+            Payment.Status.SUCCESS,
+            Payment.Status.PAID_PENDING_JOURNEY,
+        ),
+    )
+    return _no_store(render(request, "payment/receipt.html", {"payment": payment}))
+
+
+@login_required
+def payment_history(request):
+    payments = Payment.objects.filter(passenger=request.user).select_related(
+        "trip", "origin_stage", "destination_stage"
+    ).order_by("-created_at")
+    return _no_store(render(request, "payment/history.html", {"payments": payments}))
+
+
 @csrf_exempt
 @require_POST
 def mpesa_callback(request):

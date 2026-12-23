@@ -29,6 +29,7 @@
     <div class="profile-row"><strong>Last sign in</strong><span>{% if user.last_login %}{{ user.last_login|date:'M j, Y · H:i' }}{% else %}This is your first sign in{% endif %}</span></div>
     <div class="btn-row">
       {% if user.role == 'PASSANGER' %}<a class="btn btn-secondary" href="{% url 'journeys:history' %}">Trip history</a>{% endif %}
+      <a class="btn btn-secondary" href="{% url 'payment:payment-history' %}">Payment history</a>
       <button type="button" class="btn btn-secondary" data-install-app hidden>Install Matatu254</button>
       <form method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}

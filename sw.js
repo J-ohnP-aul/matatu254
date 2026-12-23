@@ -1,4 +1,4 @@
-const CACHE_NAME = "matatu254-pwa-v69";
+const CACHE_NAME = "matatu254-pwa-v70";
 const OFFLINE_URL = "/offline/";
 
 async function findShellAssets() {
@@ -90,6 +90,11 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const requestUrl = new URL(event.request.url);
   if (requestUrl.origin !== self.location.origin) return;
+
+  if (requestUrl.pathname.startsWith("/payment/")) {
+    event.respondWith(fetch(event.request, { cache: "no-store" }));
+    return;
+  }
 
   // HTML is always fetched fresh; only the public, non-personalized offline route is cached.
   if (event.request.mode === "navigate") {

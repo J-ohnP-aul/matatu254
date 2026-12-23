@@ -36,6 +36,7 @@ journey{% endblock %} {% block extra_head %}
     <span id="journey-status" class="trip-status badge-success"
       >{{ journey.get_status_display }}</span
     >
+    <a class="btn btn-secondary" href="{% url 'payment:payment-history' %}">Payment history</a>
   </header>
 
   <section id="map-container" class="map-card" aria-label="Live navigation map">

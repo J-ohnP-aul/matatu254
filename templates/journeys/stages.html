@@ -31,7 +31,7 @@
           {% endfor %}
         </ol>
       </section>
-      <div class="stage-confirm"><p id="selected-stage-copy" class="visually-hidden" role="status" aria-live="polite">Selected: {{ stages.0.name }}</p><button type="submit" class="btn btn-primary stage-confirm-btn" id="confirm-destination-btn" data-vibrate>Start journey to {{ stages.0.name }}</button></div>
+      <div class="stage-confirm"><p id="selected-stage-copy" class="visually-hidden" role="status" aria-live="polite">Selected: {{ stages.0.name }}</p><button type="submit" class="btn btn-primary stage-confirm-btn" id="confirm-destination-btn" data-vibrate>Continue to payment</button></div>
     </form>
   {% else %}
     <div class="surface empty-state"><h2>This route has no stages yet</h2><p>Ask the matatu crew to confirm your stop before you travel.</p><a class="btn btn-secondary" href="{% url 'journeys:scan-qr' %}">Scan another vehicle</a></div>

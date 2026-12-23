@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Payment status · Matatu254{% endblock %}
+{% block app_title %}Payment status{% endblock %}
+{% block content %}
+<section class="page-shell">
+  <header class="page-heading"><div><h1>Payment status</h1><p>{{ payment.get_status_display }}</p></div></header>
+  <div class="surface surface-pad">
+    <p><strong>From:</strong> {{ payment.origin_stage.name }}</p>
+    <p><strong>To:</strong> {{ payment.destination_stage.name }}</p>
+    <p><strong>Amount:</strong> KES {{ payment.amount }}</p>
+    {% if payment.phone_number %}<p><strong>Phone:</strong> {{ payment.phone_number }}</p>{% endif %}
+    {% if payment.result_desc %}<p>{{ payment.result_desc }}</p>{% endif %}
+    <a class="btn btn-secondary" href="{% url 'journeys:trip-stages' payment.trip_id %}">Choose another destination</a>
+  </div>
+</section>
+{% endblock %}

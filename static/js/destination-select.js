@@ -14,7 +14,7 @@
   radios.forEach((radio) => radio.addEventListener('change', () => {
     const label = radio.dataset.stageLabel || radio.closest('label')?.querySelector('strong')?.textContent;
     if (summary && label) summary.textContent = `Selected: ${label}`;
-    if (confirmBtn && label) confirmBtn.textContent = `Start journey to ${label}`;
+    if (confirmBtn && label) confirmBtn.textContent = "Continue to payment";
     navigator.vibrate?.(10);
   }));
 })();

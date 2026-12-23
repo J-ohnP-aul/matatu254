@@ -16,7 +16,8 @@ from journeys.services import (
     calculate_remaining,
     end_journey as end_journey_service,
 )
-from r_outes.routes_services import is_near_stage
+from payment.fares import resolve_fare_rule
+from payment.services import ActivePaymentError, create_draft_payment, get_blocking_payment
 
 
 @login_required(login_url="accounts:register")
@@ -72,29 +73,36 @@ def trip_stages(request, trip_id):
 @login_required
 def select_destination(request, trip_id):
     trip = get_object_or_404(ActiveTrip, pk=trip_id, status=ActiveTrip.Status.ACTIVE)
-    active_journey = get_active_journey(request.user)
 
     if request.method == "POST":
         stage_id = request.POST.get("destination_stage_id")
         stage = get_object_or_404(Stage, pk=stage_id, route=trip.route)
 
-        # Boarding the same matatu again? Resume the existing session.
-        if active_journey and active_journey.trip_id == trip.pk:
-            return redirect("journeys:journey-detail", journey_id=active_journey.pk)
-
-        # Boarding a different matatu: close the previous journey (as in
-        # real life — you got off) and start the new one.
-        if active_journey:
-            end_journey_service(active_journey)
-            messages.info(
+        # Fare and origin are resolved strictly server-side before a draft exists.
+        fare_rule = resolve_fare_rule(trip, stage)
+        if fare_rule is None:
+            messages.error(
                 request,
-                f"Previous journey to {active_journey.destination_stage.name} was closed.",
+                "Origin or fare unavailable. Ask the crew to confirm the vehicle "
+                "location and fare configuration.",
             )
+            return redirect("journeys:trip-stages", trip_id=trip.pk)
 
-        journey = create_journey_session(request.user, trip, stage)
-        messages.success(request, f"Tracking {trip.route.name} — we'll alert you before {stage.name}.")
-        return redirect("journeys:journey-detail", journey_id=journey.id)
-    
+        if get_blocking_payment(request.user):
+            messages.error(
+                request,
+                "You already have a payment in progress. Finish or wait for it "
+                "before starting another.",
+            )
+            return redirect("journeys:trip-stages", trip_id=trip.pk)
+
+        try:
+            payment = create_draft_payment(request.user, trip, stage, fare_rule)
+        except ActivePaymentError:
+            messages.error(request, "You already have a payment in progress.")
+            return redirect("journeys:trip-stages", trip_id=trip.pk)
+        return redirect("payment:payment-start", payment_id=payment.pk)
+
     stages = trip.route.stages.order_by("sequence_order")
     return render(request, "journeys/stages.html", {"trip": trip, "stages": stages})
 

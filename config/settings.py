@@ -125,6 +125,7 @@ INSTALLED_APPS = [
     'notifications',
     'conductor',
     'management',
+    'payment',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -262,6 +263,21 @@ OSRM_BASE_URL = os.environ.get('OSRM_BASE_URL', 'https://router.project-osrm.org
 
 # Location transport mode: 'polling' (default), 'websocket', or 'auto'
 LOCATION_TRANSPORT = os.environ.get('LOCATION_TRANSPORT', 'polling')
+
+# Daraja / M-Pesa STK Push (all credentials read from environment; never commit secrets)
+MPESA_ENV = os.environ.get('MPESA_ENV', 'sandbox').strip().lower()
+MPESA_BASE_URL = os.environ.get(
+    'MPESA_BASE_URL',
+    'https://api.safaricom.co.ke' if MPESA_ENV == 'production' else 'https://sandbox.safaricom.co.ke',
+).strip().rstrip('/')
+MPESA_CONSUMER_KEY = os.environ.get('MPESA_CONSUMER_KEY', '').strip()
+MPESA_CONSUMER_SECRET = os.environ.get('MPESA_CONSUMER_SECRET', '').strip()
+MPESA_SHORTCODE = os.environ.get('MPESA_SHORTCODE', '').strip()
+MPESA_PASSKEY = os.environ.get('MPESA_PASSKEY', '').strip()
+MPESA_TRANSACTION_TYPE = os.environ.get('MPESA_TRANSACTION_TYPE', 'CustomerPayBillOnline').strip()
+MPESA_CALLBACK_URL = os.environ.get('MPESA_CALLBACK_URL', '').strip()
+MPESA_INITIATION_TIMEOUT_SECONDS = int(os.environ.get('MPESA_INITIATION_TIMEOUT_SECONDS', '65'))
+MPESA_PENDING_WINDOW_MINUTES = int(os.environ.get('MPESA_PENDING_WINDOW_MINUTES', '3'))
 
 # Channel layers configuration for WebSocket support
 # Uses in-memory layer for development; configure REDIS_URL for production

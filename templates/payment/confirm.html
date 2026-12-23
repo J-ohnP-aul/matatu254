@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Confirm M-Pesa number · Matatu254{% endblock %}
+{% block app_title %}Confirm payment{% endblock %}
+{% block app_back %}<a class="header-back" href="{% url 'journeys:trip-stages' payment.trip_id %}" data-nav-direction="back" aria-label="Back to stages">←</a>{% endblock %}
+{% block content %}
+<section class="page-shell">
+  <header class="page-heading"><div><h1>Confirm your M-Pesa number</h1><p>{{ payment.origin_stage.name }} → {{ payment.destination_stage.name }} · KES {{ payment.amount }}</p></div></header>
+  <div class="surface surface-pad">
+    <p><strong>From:</strong> {{ payment.origin_stage.name }}</p>
+    <p><strong>To:</strong> {{ payment.destination_stage.name }}</p>
+    <p><strong>Fare:</strong> KES {{ payment.amount }}</p>
+    <form method="post">
+      {% csrf_token %}
+      <label for="{{ form.phone_number.id_for_label }}">{{ form.phone_number.label }}</label>
+      {{ form.phone_number }}
+      {% if form.phone_number.errors %}<ul class="field-errors" role="alert">{% for error in form.phone_number.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+      <p class="field-help">{{ form.phone_number.help_text }}</p>
+      <label class="stage-choice" for="{{ form.confirm.id_for_label }}">{{ form.confirm }} <span>{{ form.confirm.label }}</span></label>
+      {% if form.confirm.errors %}<ul class="field-errors" role="alert">{% for error in form.confirm.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+      <button type="submit" class="btn btn-primary" data-vibrate>Continue to payment</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

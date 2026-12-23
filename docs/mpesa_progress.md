@@ -1,7 +1,7 @@
 # Matatu254 `payment` App — Progress
 
-**Current phase:** 4 — Callback and confirmation (complete; phase 5 next)
-**Current task:** Phase 4 callback/query verification, atomic journey gating, and status JSON completed
+**Current phase:** 6 — Reconciliation and final verification (complete)
+**Current task:** Reconciliation command, stale-payment handling, logging safety, and final verification completed
 **Branch:** `mpesa_payment` from `master` at `4525003f6598dd6027837817c19f015043c914e5`
 **Spec:** `PAYMENT_APP_PLAN.md` (approved; `plans/payment-plan-review.md` is supporting audit notes). User prompt saved as `docs/mpesa_prompt.md`. Task plan: `docs/superpowers/plans/2026-12-23-mpesa-payment.md`.
 

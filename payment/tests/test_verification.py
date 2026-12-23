@@ -331,7 +331,7 @@ class PaymentVerificationTests(TestCase):
         self.payment.refresh_from_db()
         self.assertEqual(self.payment.status, Payment.Status.PENDING)
 
-    def test_processing_query_after_expiry_marks_timed_out(self):
+    def test_processing_query_after_expiry_leaves_pending(self):
         self.payment.expires_at = timezone.now() - timezone.timedelta(seconds=1)
         self.payment.save(update_fields=["expires_at"])
         processing = mpesa.QueryResult(
@@ -343,7 +343,7 @@ class PaymentVerificationTests(TestCase):
             )
         self.assertEqual(response.status_code, 200)
         self.payment.refresh_from_db()
-        self.assertEqual(self.payment.status, Payment.Status.TIMED_OUT)
+        self.assertEqual(self.payment.status, Payment.Status.PENDING)
 
     def test_callback_rejects_oversized_body(self):
         payload = b"{" + (b" " * 70_000) + b"}"

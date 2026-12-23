@@ -214,8 +214,13 @@ def apply_query_result(payment, result):
     elif result.outcome == "timeout":
         payment.status = Payment.Status.TIMED_OUT
     elif result.outcome == "processing":
-        if payment.expires_at and timezone.now() >= payment.expires_at:
-            payment.status = Payment.Status.TIMED_OUT
+        payment.status = Payment.Status.PENDING
+        payment.result_code = result.result_code
+        payment.result_desc = result.result_desc
+        payment.save(update_fields=[
+            "status", "result_code", "result_desc", "updated_at",
+        ])
+        return payment
     else:
         payment.status = Payment.Status.FAILED
     payment.result_code = result.result_code
@@ -242,15 +247,7 @@ def reconcile_pending_payment(payment):
 
     try:
         result = mpesa.stk_query(payment)
-    except mpesa.MpesaQueryError:
-        if payment.status == Payment.Status.PENDING and payment.expires_at:
-            if timezone.now() >= payment.expires_at:
-                payment.status = Payment.Status.TIMED_OUT
-                payment.result_desc = "STK Query could not verify a terminal result."
-                payment.completed_at = timezone.now()
-                payment.save(update_fields=[
-                    "status", "result_desc", "completed_at", "updated_at"
-                ])
+    except mpesa.MpesaError:
         return payment
 
     return apply_query_result(payment, result)

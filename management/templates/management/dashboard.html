@@ -4,55 +4,192 @@
 {% block content %}
 <section class="management-shell admin-dashboard">
   <header class="page-heading">
-    <div><h1>Fleet and trips</h1><p>Current vehicles, routes, and passenger activity.</p></div>
-    <div class="btn-row"><a class="btn btn-secondary" href="{% url 'management:matatu-create' %}">Add matatu</a><a class="btn btn-primary" href="{% url 'management:trip-create' %}">Create trip</a></div>
+    <div>
+      <h1>Fleet and trips</h1>
+      <p>Current vehicles, routes, and passenger activity.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn btn-secondary" href="{% url 'management:matatu-create' %}"
+        >Add matatu</a
+      ><a class="btn btn-primary" href="{% url 'management:trip-create' %}"
+        >Create trip</a
+      >
+    </div>
   </header>
 
   <section class="stat-strip" aria-label="Network totals">
-    <div class="stat-cell"><strong class="stat-value">{{ stats.total_matatus }}</strong><span class="stat-title">Matatus</span></div>
-    <div class="stat-cell"><strong class="stat-value">{{ stats.active_trips }}</strong><span class="stat-title">Active trips</span></div>
-    <div class="stat-cell"><strong class="stat-value">{{ stats.total_routes }}</strong><span class="stat-title">Routes</span></div>
-    <div class="stat-cell"><strong class="stat-value">{{ stats.total_stages }}</strong><span class="stat-title">Stages</span></div>
-    <div class="stat-cell"><strong class="stat-value">{{ stats.total_passengers }}</strong><span class="stat-title">Passengers</span></div>
-    <div class="stat-cell"><strong class="stat-value">{{ stats.total_conductors }}</strong><span class="stat-title">Conductors</span></div>
+    <div class="stat-cell">
+      <strong class="stat-value">{{ stats.total_matatus }}</strong
+      ><span class="stat-title">Matatus</span>
+    </div>
+    <div class="stat-cell">
+      <strong class="stat-value">{{ stats.active_trips }}</strong
+      ><span class="stat-title">Active trips</span>
+    </div>
+    <div class="stat-cell">
+      <strong class="stat-value">{{ stats.total_routes }}</strong
+      ><span class="stat-title">Routes</span>
+    </div>
+    <div class="stat-cell">
+      <strong class="stat-value">{{ stats.total_stages }}</strong
+      ><span class="stat-title">Stages</span>
+    </div>
+    <div class="stat-cell">
+      <strong class="stat-value">{{ stats.total_passengers }}</strong
+      ><span class="stat-title">Passengers</span>
+    </div>
+    <div class="stat-cell">
+      <strong class="stat-value">{{ stats.total_conductors }}</strong
+      ><span class="stat-title">Conductors</span>
+    </div>
   </section>
 
   <div class="management-dashboard-grid">
     <section class="surface admin-list" aria-labelledby="recent-trips-heading">
-      <header><div><h2 id="recent-trips-heading">Recent trips</h2><p class="muted">Latest activity across your routes</p></div><a href="{% url 'management:trip-list' %}">View all</a></header>
+      <header>
+        <div>
+          <h2 id="recent-trips-heading">Recent trips</h2>
+          <p class="muted">Latest activity across your routes</p>
+        </div>
+        <a href="{% url 'management:trip-list' %}">View all</a>
+      </header>
       {% if recent_trips %}
-        <div class="table-wrap"><table class="trip-table"><thead><tr><th>Vehicle &amp; route</th><th>Status</th><th>Started</th><th>Actions</th></tr></thead><tbody>
-          {% for trip in recent_trips %}<tr>
-            <td><strong>{{ trip.matatu.registration_number }}</strong><br><span class="muted">{{ trip.route.name }}</span></td>
-            <td><span class="badge{% if trip.status == 'active' %} badge-success{% elif trip.status == 'cancelled' %} badge-error{% elif trip.status == 'created' %} badge-warning{% endif %}">{{ trip.get_status_display }}</span></td>
-            <td>{{ trip.start_time|date:'M j, H:i' }}</td>
-            <td><div class="trip-actions">
-              {% if trip.status == 'created' %}
-                <form method="post" action="{% url 'management:trip-start' trip.pk %}">{% csrf_token %}<button class="btn btn-secondary btn-sm" type="submit">Start</button></form>
-                <form method="post" action="{% url 'management:trip-cancel' trip.pk %}" data-confirm="Cancel this trip?">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">Cancel</button></form>
-              {% elif trip.status == 'active' %}
-                <form method="post" action="{% url 'management:trip-end' trip.pk %}" data-confirm="End this trip and close its passenger journeys?">{% csrf_token %}<button class="btn btn-secondary btn-sm" type="submit">End</button></form>
-                <form method="post" action="{% url 'management:trip-cancel' trip.pk %}" data-confirm="Cancel this trip?">{% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">Cancel</button></form>
-              {% else %}<span class="muted">No actions</span>{% endif %}
-            </div></td>
-          </tr>{% endfor %}
-        </tbody></table></div>
+      <div class="table-wrap">
+        <table class="trip-table">
+          <thead>
+            <tr>
+              <th>Vehicle &amp; route</th>
+              <th>Status</th>
+              <th>Started</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for trip in recent_trips %}
+            <tr>
+              <td>
+                <strong>{{ trip.matatu.registration_number }}</strong
+                ><br /><span class="muted">{{ trip.route.name }}</span>
+              </td>
+              <td>
+                <span
+                  class="badge{% if trip.status == 'active' %} badge-success{% elif trip.status == 'cancelled' %} badge-error{% elif trip.status == 'created' %} badge-warning{% endif %}"
+                  >{{ trip.get_status_display }}</span
+                >
+              </td>
+              <td>{{ trip.start_time|date:'M j, H:i' }}</td>
+              <td>
+                <div class="trip-actions">
+                  {% if trip.status == 'created' %}
+                  <form
+                    method="post"
+                    action="{% url 'management:trip-start' trip.pk %}"
+                  >
+                    {% csrf_token %}<button
+                      class="btn btn-secondary btn-sm"
+                      type="submit"
+                    >
+                      Start
+                    </button>
+                  </form>
+                  <form
+                    method="post"
+                    action="{% url 'management:trip-cancel' trip.pk %}"
+                    data-confirm="Cancel this trip?"
+                  >
+                    {% csrf_token %}<button
+                      class="btn btn-danger btn-sm"
+                      type="submit"
+                    >
+                      Cancel
+                    </button>
+                  </form>
+                  {% elif trip.status == 'active' %}
+                  <form
+                    method="post"
+                    action="{% url 'management:trip-end' trip.pk %}"
+                    data-confirm="End this trip and close its passenger journeys?"
+                  >
+                    {% csrf_token %}<button
+                      class="btn btn-secondary btn-sm"
+                      type="submit"
+                    >
+                      End
+                    </button>
+                  </form>
+                  <form
+                    method="post"
+                    action="{% url 'management:trip-cancel' trip.pk %}"
+                    data-confirm="Cancel this trip?"
+                  >
+                    {% csrf_token %}<button
+                      class="btn btn-danger btn-sm"
+                      type="submit"
+                    >
+                      Cancel
+                    </button>
+                  </form>
+                  {% else %}<span class="muted">No actions</span>{% endif %}
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
       {% else %}
-        <div class="empty-state"><h3>No trips yet</h3><p>Create your first trip to see activity here.</p><a class="btn btn-primary" href="{% url 'management:trip-create' %}">Create trip</a></div>
+      <div class="empty-state">
+        <h3>No trips yet</h3>
+        <p>Create your first trip to see activity here.</p>
+        <a class="btn btn-primary" href="{% url 'management:trip-create' %}"
+          >Create trip</a
+        >
+      </div>
       {% endif %}
     </section>
 
     <aside class="management-quick-links">
-      <section class="surface surface-pad"><h2>Quick links</h2><p class="muted">Jump to a management area.</p>
+      <section class="surface surface-pad">
+        <h2>Quick links</h2>
+        <p class="muted">Jump to a management area.</p>
         <nav aria-label="Management areas" class="journey-links">
-          <a class="journey-link" href="{% url 'management:matatu-list' %}"><span><strong>Manage matatus</strong><small>Fleet and QR codes</small></span></a>
-          <a class="journey-link" href="{% url 'management:conductor-list' %}"><span><strong>Manage conductors</strong><small>Crew accounts and assignments</small></span></a>
-          <a class="journey-link" href="{% url 'management:route-list' %}"><span><strong>Manage routes</strong><small>Routes and stages</small></span></a>
-          <a class="journey-link" href="{% url 'management:trip-list' %}"><span><strong>Trip history</strong><small>Review all trips</small></span></a>
-          <a class="journey-link" href="{% url 'management:system-config' %}"><span><strong>System settings</strong><small>Configure the service</small></span></a>
+          <a class="journey-link" href="{% url 'management:matatu-list' %}"
+            ><span
+              ><strong>Manage matatus</strong
+              ><small>Fleet and QR codes</small></span
+            ></a
+          >
+          <a class="journey-link" href="{% url 'management:conductor-list' %}"
+            ><span
+              ><strong>Manage conductors</strong
+              ><small>Crew accounts and assignments</small></span
+            ></a
+          >
+          <a class="journey-link" href="{% url 'management:route-list' %}"
+            ><span
+              ><strong>Manage routes</strong
+              ><small>Routes and stages</small></span
+            ></a
+          >
+          <a class="journey-link" href="{% url 'management:trip-list' %}"
+            ><span
+              ><strong>Trip history</strong
+              ><small>Review all trips</small></span
+            ></a
+          >
+          <a class="journey-link" href="{% url 'management:system-config' %}"
+            ><span
+              ><strong>System settings</strong
+              ><small>Configure the service</small></span
+            ></a
+          >
         </nav>
       </section>
-      <section class="surface surface-pad"><h2>Keep route details current</h2><p>Clear stage names help passengers choose the right stop.</p><a href="{% url 'management:route-list' %}">Review routes</a></section>
+      <section class="surface surface-pad">
+        <h2>Keep route details current</h2>
+        <p>Clear stage names help passengers choose the right stop.</p>
+        <a href="{% url 'management:route-list' %}">Review routes</a>
+      </section>
     </aside>
   </div>
 </section>

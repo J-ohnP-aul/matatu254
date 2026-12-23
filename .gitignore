@@ -55,6 +55,11 @@ local-notes/
 *.scratch.md
 scratch/
 
+# Local implementation plans
+/docs/superpowers/plans/
+/PAYMENT_APP_PLAN.md
+/plans/
+
 # OS
 .DS_Store
 Thumbs.db
